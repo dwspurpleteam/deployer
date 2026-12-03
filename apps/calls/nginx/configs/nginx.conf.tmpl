@@ -84,12 +84,11 @@ server {
   }
 
   location ^~ /assets/ {
-    root /usr/share/nginx/pluginregistry;
-    try_files $uri =404;
+    proxy_pass http://pluginregistry;
   }
 
-  location = /plugins { try_files /index.html =404; root /usr/share/nginx/pluginregistry; }
-  location ^~ /plugins/ { try_files /index.html =404; root /usr/share/nginx/pluginregistry; }
+  location = /plugins { proxy_pass http://pluginregistry; }
+  location ^~ /plugins/ { proxy_pass http://pluginregistry; }
 
   location / { return 404; }
 }
