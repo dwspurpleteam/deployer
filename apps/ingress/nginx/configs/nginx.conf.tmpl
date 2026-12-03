@@ -45,7 +45,6 @@ server {
 
   location = /healthz { return 200 'ok\n'; }
 
-  # Plugin Manager reaches the public hostname from the shared Docker network.
   location ^~ /apps/plugin-attendance/control {
     allow {{ .Vars.app.attendance_control_network }};
     deny all;
