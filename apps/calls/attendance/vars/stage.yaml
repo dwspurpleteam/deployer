@@ -5,3 +5,7 @@ app:
 compose:
   x-gitsail:
     enabled: false
+  services:
+    attendance:
+      volumes:
+      - /srv/dwspurpleteam/data/attendance/stage:/app/data/attendance
