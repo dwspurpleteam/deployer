@@ -14,7 +14,7 @@ app:
 compose:
   services:
     pluginmanager:
-      image: ghcr.io/dwspurpleteam/pluginmanager:b067bb48ef5f6aa565f8bf3aa08748d10cec2c69
+      image: ghcr.io/dwspurpleteam/pluginmanager:13d2fb52b2347f30b38fa0e7a0ae68041f215584
       env_file:
       - ./configs/service.env
       mem_limit: 512m
