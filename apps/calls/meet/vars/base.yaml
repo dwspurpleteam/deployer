@@ -36,7 +36,7 @@ app:
 compose:
   services:
     meet:
-      image: ghcr.io/dwspurpleteam/meet:255fc9d369340381d50df722e9e33c06b7fb39d7
+      image: ghcr.io/dwspurpleteam/meet:083178a41d650a29666286df1d8c3a36ca469207
       env_file:
       - ./configs/service.env
       mem_limit: 384m
