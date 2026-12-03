@@ -14,6 +14,8 @@ app:
   max_body_size: 10m
   proxy_timeout: 3600s
   proxy_max_temp_file_size: 0
+  # Subnet of the shared GitSail Docker network; update if it is recreated.
+  attendance_control_network: 172.20.0.0/16
   streamapi:
     enabled: true
     grpc:
