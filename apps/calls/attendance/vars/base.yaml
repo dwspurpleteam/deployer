@@ -6,7 +6,7 @@ app:
 compose:
   services:
     attendance:
-      image: ghcr.io/dwspurpleteam/attendance:d003fc7de03fa26ce077f1778ec3de12ac9c2e08
+      image: ghcr.io/dwspurpleteam/attendance:87008ecf0801c500ce2bfe704c852a960aae21a7
       env_file:
       - ./configs/service.env
       mem_limit: 384m
