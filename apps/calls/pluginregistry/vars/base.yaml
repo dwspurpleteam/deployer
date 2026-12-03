@@ -3,12 +3,12 @@ app:
     DB_URL: jdbc:postgresql://postgres:5432/plugin_registry
     DB_USERNAME: plugin_registry
     DB_PASSWORD: ENC[YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBPcnU2akk4RUczRS9DdUxjMUtDcjVxR0F4K0JCa2pxNTd1UkI3THVMMng4ClcwWnJORlN5MlpDTnpKYXFtczdPSnJaUTc2czNrdk4vc2lFN1ZqekVNcTQKLS0tIG45V3NRakIyMGVjTjRrL3ZiZ1FMSVhqSmVNSlU4Rk91SXZlekVRZnNJYTAKro8XISK06guAm+e2VwcfHD6B2GUsnRPi0cGJfVKcayG+T/ETotVWWQhiOjyiOrnekYOJes8AjCDe9zrDS8VNwjfFL3pmPkZNLYyM]
-    SPRING_FLYWAY_ENABLED: 'false'
+    SPRING_FLYWAY_ENABLED: 'true'
 
 compose:
   services:
     pluginregistry:
-      image: ghcr.io/dwspurpleteam/pluginregistry:255739919b9c3ec5042a56eb11c033047a865014
+      image: ghcr.io/dwspurpleteam/pluginregistry:949a130e5be5bfb9a6edc9236d81a45aaaa5657f
       env_file:
       - ./configs/service.env
       mem_limit: 512m
