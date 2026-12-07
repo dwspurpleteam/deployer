@@ -1,0 +1,11 @@
+app:
+  jicofo_password: ENC[YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBNWmJOSU5Zc21PTWVqSUVQc09jcFl6NmUyRTFZeWtGUXZnM1JpbVB3NG1BCmxvMTdCK1dJcjhnV2MyWm14LzhsVlVCS1FHeTVBQjVhRjVEcEJuakZ2UkEKLS0tIC9xcE40eGlwRFdEYmtFRzB6amp6UHVjM1NleFIzZWtxWklVRHhZdjBMOTAKC2UL+Z4Kxf192eaG5vPiFvNCoTNRTKqGnLgUKrBrGRhCUKn/nKm5Pk0e9DPqa19nTGv9cBsDVFs1uwML7U7FcYpOX4vmaGbu6rpG]
+
+compose:
+  services:
+    jitsijicofo:
+      image: ghcr.io/jitsi/jicofo:stable-11509-2
+      mem_limit: 256m
+      cpus: 1.0
+      env_file:
+      - ./configs/service.env

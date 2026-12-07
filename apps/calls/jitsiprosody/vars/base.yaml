@@ -1,0 +1,12 @@
+app:
+  jicofo_password: ENC[YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBNWmJOSU5Zc21PTWVqSUVQc09jcFl6NmUyRTFZeWtGUXZnM1JpbVB3NG1BCmxvMTdCK1dJcjhnV2MyWm14LzhsVlVCS1FHeTVBQjVhRjVEcEJuakZ2UkEKLS0tIC9xcE40eGlwRFdEYmtFRzB6amp6UHVjM1NleFIzZWtxWklVRHhZdjBMOTAKC2UL+Z4Kxf192eaG5vPiFvNCoTNRTKqGnLgUKrBrGRhCUKn/nKm5Pk0e9DPqa19nTGv9cBsDVFs1uwML7U7FcYpOX4vmaGbu6rpG]
+  jvb_password: ENC[YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBRZ3NaNSsvMmdIckpCdzVoRjc1aDYvenNONHNtbTVpMFFBWjA4M1p0VnlvCkI0Q1hHRXQvdjRjYlUzZzlNNUU2V202Zy96RTFFVlJybHRGK0VBcjNlc2sKLS0tIE12VEZzNW55aU5VMmNhck9BMFRBaDVjMGl6anhFWHEvMmpETW5MVmdEODAKrVVb0PbncMpQAp6ElpRnWBkqhuHwCqCZkswz9OqES/fYNFRu9ei2LKC3EyuI8XRtXZpVEsLqKsNhW1J4crjZ3mTR7XT2o94yWRmc]
+
+compose:
+  services:
+    jitsiprosody:
+      image: ghcr.io/jitsi/prosody:stable-11509-2
+      mem_limit: 128m
+      cpus: 1.0
+      env_file:
+      - ./configs/service.env

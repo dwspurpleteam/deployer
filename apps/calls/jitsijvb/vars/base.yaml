@@ -1,0 +1,13 @@
+app:
+  jvb_password: ENC[YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBRZ3NaNSsvMmdIckpCdzVoRjc1aDYvenNONHNtbTVpMFFBWjA4M1p0VnlvCkI0Q1hHRXQvdjRjYlUzZzlNNUU2V202Zy96RTFFVlJybHRGK0VBcjNlc2sKLS0tIE12VEZzNW55aU5VMmNhck9BMFRBaDVjMGl6anhFWHEvMmpETW5MVmdEODAKrVVb0PbncMpQAp6ElpRnWBkqhuHwCqCZkswz9OqES/fYNFRu9ei2LKC3EyuI8XRtXZpVEsLqKsNhW1J4crjZ3mTR7XT2o94yWRmc]
+
+compose:
+  services:
+    jitsijvb:
+      image: ghcr.io/jitsi/jvb:stable-11509-2
+      mem_limit: 384m
+      cpus: 1.0
+      env_file:
+      - ./configs/service.env
+      ports:
+      - 10000:10000/udp
