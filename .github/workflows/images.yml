@@ -29,22 +29,18 @@ jobs:
             image="ghcr.io/dwspurpleteam/jitsi-meet"
           fi
           echo "sha=${SHA:0:7}" >> "$GITHUB_OUTPUT"
-          if [ "$SERVICE" = jitsiweb ]; then
-            echo "title=Обновить образ jitsi" >> "$GITHUB_OUTPUT"
-          else
-            echo "title=deploy($SERVICE): ${SHA:0:7}" >> "$GITHUB_OUTPUT"
-          fi
           if [ -n "$REPOSITORY" ]; then
-            author=$(gh api "repos/$REPOSITORY/commits/$SHA/pulls" --jq '.[] | select(.merge_commit_sha == env.SHA) | .user.login' | head -n 1)
-            if [ -z "$author" ]; then
-              author=$(gh api "repos/$REPOSITORY/commits/$SHA" --jq '.author.login // empty')
+            pull=$(gh api "repos/$REPOSITORY/commits/$SHA/pulls" --jq '.[] | select(.merge_commit_sha == env.SHA) | .number' | head -n 1)
+            merger=""
+            if [ -n "$pull" ]; then
+              merger=$(gh api "repos/$REPOSITORY/pulls/$pull" --jq '.merged_by.login // empty')
             fi
-            if [ -n "$author" ]; then
-              echo "author=by @$author" >> "$GITHUB_OUTPUT"
+            if [ -z "$merger" ]; then
+              merger=$(gh api "repos/$REPOSITORY/commits/$SHA" --jq '.author.login // empty')
             fi
-          fi
-          if [ "$SERVICE" = jitsiweb ]; then
-            echo "author=Обновлён образ jitsi до ${SHA:0:7}" >> "$GITHUB_OUTPUT"
+            if [ -n "$merger" ]; then
+              echo "author=by @$merger" >> "$GITHUB_OUTPUT"
+            fi
           fi
           sed -i -E "s|(image: $image:)[0-9a-f]{40}|\\1$SHA|" "$file"
 
@@ -52,7 +48,7 @@ jobs:
         uses: peter-evans/create-pull-request@v7
         with:
           branch: images/${{ github.event.client_payload.service }}
-          title: '${{ steps.image.outputs.title }}'
+          title: 'deploy(${{ github.event.client_payload.service }}): ${{ steps.image.outputs.sha }}'
           commit-message: 'deploy(${{ github.event.client_payload.service }}): ${{ steps.image.outputs.sha }}'
           body: ${{ steps.image.outputs.author }}
           add-paths: apps/calls/${{ github.event.client_payload.service }}/vars/base.yaml
