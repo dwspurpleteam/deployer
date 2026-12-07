@@ -10,4 +10,4 @@ compose:
       env_file:
       - ./configs/service.env
       ports:
-      - 443:443/udp
+      - 443:10000/udp
