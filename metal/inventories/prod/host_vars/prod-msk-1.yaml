@@ -11,6 +11,8 @@ kernel_sysfs:
   /sys/kernel/mm/transparent_hugepage/khugepaged/max_ptes_none: 0
 
 firewall_rules:
+  - port: '10000'
+    proto: udp
   - port: '2222'
     proto: tcp
 
