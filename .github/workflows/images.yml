@@ -25,7 +25,15 @@ jobs:
         run: |
           file="apps/calls/$SERVICE/vars/base.yaml"
           image="ghcr.io/dwspurpleteam/$SERVICE"
+          if [ "$SERVICE" = jitsiweb ]; then
+            image="ghcr.io/dwspurpleteam/jitsi-meet"
+          fi
           echo "sha=${SHA:0:7}" >> "$GITHUB_OUTPUT"
+          if [ "$SERVICE" = jitsiweb ]; then
+            echo "title=Обновить образ jitsi" >> "$GITHUB_OUTPUT"
+          else
+            echo "title=deploy($SERVICE): ${SHA:0:7}" >> "$GITHUB_OUTPUT"
+          fi
           if [ -n "$REPOSITORY" ]; then
             author=$(gh api "repos/$REPOSITORY/commits/$SHA/pulls" --jq '.[] | select(.merge_commit_sha == env.SHA) | .user.login' | head -n 1)
             if [ -z "$author" ]; then
@@ -35,13 +43,16 @@ jobs:
               echo "author=by @$author" >> "$GITHUB_OUTPUT"
             fi
           fi
+          if [ "$SERVICE" = jitsiweb ]; then
+            echo "author=Обновлён образ jitsi до ${SHA:0:7}" >> "$GITHUB_OUTPUT"
+          fi
           sed -i -E "s|(image: $image:)[0-9a-f]{40}|\\1$SHA|" "$file"
 
       - name: pull-request
         uses: peter-evans/create-pull-request@v7
         with:
           branch: images/${{ github.event.client_payload.service }}
-          title: 'deploy(${{ github.event.client_payload.service }}): ${{ steps.image.outputs.sha }}'
+          title: '${{ steps.image.outputs.title }}'
           commit-message: 'deploy(${{ github.event.client_payload.service }}): ${{ steps.image.outputs.sha }}'
           body: ${{ steps.image.outputs.author }}
           add-paths: apps/calls/${{ github.event.client_payload.service }}/vars/base.yaml
