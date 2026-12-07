@@ -10,66 +10,63 @@
 ## Архитектура
 
 ```mermaid
----
-title: Звонки и плагины - подключение, управление и данные
----
 flowchart LR
-  browser[Client] -->|звонки, каталог и управление плагинами / https| proxy
-  browser <-->|аудио и видео / webrtc, turn| openvidu
-  browser -->|интерфейс и api плагина / https| attendance_nginx
+  browser[Client] -->|HTTPS| ingress[NGINX]
+  ingress -->|default| proxy
+  ingress -->|stage cookie| stage
+  browser <-->|WebRTC / TURN| openvidu
+  browser <-->|WebRTC / TURN| stage_openvidu
+  plugin_backend[Plugin backend] <-->|grpc / TLS| ingress
+  ingress <-->|grpc, default| proxy
+  ingress <-->|grpc, stage cookie| stage
+
+  subgraph calls_stage["Calls (stage)"]
+    stage[NGINX] --> stage_meet[OpenVidu Meet]
+    stage --> stage_openvidu[OpenVidu LiveKit]
+    stage_meet --> stage_openvidu
+    stage_openvidu -->|webhooks, s2s| stage
+    stage -->|webhooks / grpc| stage_streamapi[streamapi]
+    stage --> stage_manager[Plugin Manager]
+    stage --> stage_registry[Plugin Registry]
+    stage_manager --> stage_registry
+    stage_openvidu -->|media| stage_streamapi
+  end
 
   subgraph calls_prod["Calls (prod)"]
-    proxy[NGINX] -->|интерфейс звонка и управление плагинами| meet[OpenVidu Meet]
-    proxy -->|сигнализация звонков| openvidu[OpenVidu LiveKit]
-    proxy -->|webhook и подписки на события и медиа / http, grpc| streamapi[Stream API]
-    proxy -->|api активации и конфигурации| manager[Plugin Manager]
-    proxy -->|каталог плагинов| registry[Plugin Registry]
-    meet -->|управление звонками и участниками| openvidu
-    meet -->|активация и остановка плагинов| manager
-    openvidu -->|события для meet / webhook| meet
-    openvidu -->|события для stream api / webhook| proxy
-    streamapi <-->|медиа / webrtc и управление звонком| openvidu
-    streamapi -->|проверка прав / grpc| manager
-    manager -->|манифесты плагинов| registry
-  end
-
-  subgraph attendance_prod["Attendance (prod)"]
-    attendance_nginx[NGINX] -->|интерфейс и api плагина| attendance[Attendance]
-  end
-
-  manager -->|активация, остановка и проверка состояния| attendance_nginx
-  attendance -->|подписка на события / grpc| proxy
-```
-
-```mermaid
----
-title: Хранение и доставка данных - базы, кеш и события
----
-flowchart LR
-  subgraph calls_storage["Calls (prod)"]
-    meet[OpenVidu Meet]
-    openvidu[OpenVidu LiveKit]
-    manager[Plugin Manager]
-    registry[Plugin Registry]
-    streamapi[Stream API]
+    proxy["NGINX"] --> meet[OpenVidu Meet]
+    proxy --> openvidu[OpenVidu LiveKit]
+    meet --> openvidu
+    openvidu -->|webhooks, s2s| proxy
+    proxy -->|webhooks / grpc| streamapi[streamapi]
+    proxy --> manager[Plugin Manager]
+    proxy --> registry[Plugin Registry]
+    manager --> registry
+    openvidu -->|media| streamapi
   end
 
   subgraph storage["Storage (prod)"]
     mongodb[MongoDB]
-    minio[MinIO]
     redis[Redis]
-    postgres[PostgreSQL]
+    minio[MinIO]
     nats["NATS JetStream"]
+    postgres[PostgreSQL]
   end
 
-  meet -->|комнаты и пользователи| mongodb
-  meet -->|файлы| minio
-  meet -->|состояние и блокировки| redis
-  openvidu -->|состояние звонков| redis
-  manager -->|кеш манифестов| redis
-  manager -->|активации и права| postgres
-  registry -->|данные каталога| postgres
-  streamapi <-->|хранение и доставка событий| nats
+  meet --> mongodb
+  meet --> redis
+  meet --> minio
+  stage_meet --> mongodb
+  stage_meet --> redis
+  stage_meet --> minio
+  openvidu --> redis
+  manager --> redis
+  stage_manager --> redis
+  streamapi <-->|events| nats
+  stage_streamapi <-->|events| nats
+  registry --> postgres
+  stage_registry --> postgres
+  manager --> postgres
+  stage_manager --> postgres
 ```
 
 Разработчики плагинов подключаются к grpc по TLS через `calls.vareonix.cc:443`; ingress проксирует подписки на медиа и события в nginx выбранного окружения. Webhooks для streamapi и служебные HTTP-ручки доступны только внутри инфраструктуры. Подписки одного звонка направляются по `x-call-id` на одну реплику. После обрыва grpc stream клиент подписывается заново
