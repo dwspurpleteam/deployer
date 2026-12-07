@@ -31,16 +31,24 @@ jobs:
           echo "sha=${SHA:0:7}" >> "$GITHUB_OUTPUT"
           if [ -n "$REPOSITORY" ]; then
             pull=$(gh api "repos/$REPOSITORY/commits/$SHA/pulls" --jq '.[] | select(.merge_commit_sha == env.SHA) | .number' | head -n 1)
+            author=""
             merger=""
             if [ -n "$pull" ]; then
-              merger=$(gh api "repos/$REPOSITORY/pulls/$pull" --jq '.merged_by.login // empty')
+              details=$(gh api "repos/$REPOSITORY/pulls/$pull" --jq '{author: .user.login, merger: .merged_by.login}')
+              author=$(jq -r '.author // empty' <<< "$details")
+              merger=$(jq -r '.merger // empty' <<< "$details")
             fi
-            if [ -z "$merger" ]; then
-              merger=$(gh api "repos/$REPOSITORY/commits/$SHA" --jq '.author.login // empty')
+            if [ -z "$author" ]; then
+              author=$(gh api "repos/$REPOSITORY/commits/$SHA" --jq '.author.login // empty')
             fi
-            if [ -n "$merger" ]; then
-              echo "author=by @$merger" >> "$GITHUB_OUTPUT"
-            fi
+            author_lower=$(printf '%s' "$author" | tr '[:upper:]' '[:lower:]')
+            merger_lower=$(printf '%s' "$merger" | tr '[:upper:]' '[:lower:]')
+            {
+              echo 'body<<EOF'
+              if [ -n "$author" ]; then echo "author: @$author"; fi
+              if [ -n "$merger" ] && [ "$author_lower" != "$merger_lower" ]; then echo "merged by: @$merger"; fi
+              echo EOF
+            } >> "$GITHUB_OUTPUT"
           fi
           sed -i -E "s|(image: $image:)[0-9a-f]{40}|\\1$SHA|" "$file"
 
@@ -50,5 +58,5 @@ jobs:
           branch: images/${{ github.event.client_payload.service }}
           title: 'deploy(${{ github.event.client_payload.service }}): ${{ steps.image.outputs.sha }}'
           commit-message: 'deploy(${{ github.event.client_payload.service }}): ${{ steps.image.outputs.sha }}'
-          body: ${{ steps.image.outputs.author }}
+          body: ${{ steps.image.outputs.body }}
           add-paths: apps/calls/${{ github.event.client_payload.service }}/vars/base.yaml
