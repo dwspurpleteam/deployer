@@ -2,6 +2,11 @@
 # GitSail reconciles apps independently; persist the equivalent configuration in Manager vars before enabling.
 services:
   pluginmanager:
+    image: ghcr.io/dwspurpleteam/pluginmanager:612e028c43dcb23dad85f1f470306d19565dd0b9
+    environment:
+      JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/run/quiz-trust/truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit
+    volumes:
+      - /srv/dwspurpleteam/quiz/prod/secrets/truststore.p12:/run/quiz-trust/truststore.p12:ro
     networks:
       shared: {}
       quiz_control:
