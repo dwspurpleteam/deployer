@@ -1,7 +1,16 @@
+log_format quiz_safe '$remote_addr "$request_method $uri" $status $request_time';
+
 map $http_upgrade $connection_upgrade {
   default upgrade;
   '' close;
 }
+
+{{ if .Vars.app.quiz.enabled }}
+upstream quiz_http {
+  zone quiz_http 64k;
+  server {{ .Vars.app.quiz.upstream }} resolve;
+}
+{{ end }}
 
 resolver {{ .Vars.app.resolver }} valid={{ .Vars.app.resolver_valid }} ipv6=off;
 
@@ -57,6 +66,31 @@ server {
     proxy_set_header Connection $connection_upgrade;
 
     proxy_read_timeout {{ $.Vars.app.proxy_timeout }};
+  }
+{{ end }}
+
+  # Never expose scoped Meet service operations through the public meeting route.
+  location ~* ^/meet/internal-api/v1/plugins/quiz(?:/|$) {
+    access_log /var/log/nginx/access.log quiz_safe;
+    return 404;
+  }
+
+{{ if .Vars.app.quiz.enabled }}
+  location = /apps/plugin-quiz { return 308 /apps/plugin-quiz/$is_args$args; }
+  location ^~ /apps/plugin-quiz/ {
+    access_log /var/log/nginx/access.log quiz_safe;
+    client_max_body_size 16m;
+    proxy_pass http://quiz_http/;
+    proxy_set_header Host $http_host;
+    proxy_set_header Authorization $http_authorization;
+    proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header Connection '';
+    proxy_http_version 1.1;
+    proxy_buffering off;
+    proxy_cache off;
+    proxy_read_timeout 60s;
+    proxy_send_timeout 10s;
   }
 {{ end }}
 

@@ -1,0 +1,7 @@
+# Existing clients can keep their previous transport; Quiz requires verify-full.
+# Mount files owned by PostgreSQL's OS uid with private key mode0600 before applying.
+services:
+  postgres:
+    command: [postgres, -c, ssl=on, -c, ssl_cert_file=/run/quiz-pg-tls/server.crt, -c, ssl_key_file=/run/quiz-pg-tls/server.key]
+    volumes:
+      - /srv/dwspurpleteam/quiz/postgres-tls:/run/quiz-pg-tls:ro

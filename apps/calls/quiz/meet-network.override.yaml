@@ -1,0 +1,19 @@
+# Merge into generated Meet Compose with the scoped credential and ONLY the service proxy TCP peer.
+services:
+  meet:
+    environment:
+      MEET_QUIZ_SERVICE_KEY_FILE: /run/quiz-secrets/meet-service-key
+      MEET_QUIZ_SERVICE_ALLOWED_SOURCES: 172.30.43.2
+    volumes:
+      - /srv/dwspurpleteam/quiz/prod/secrets/meet-service-key:/run/quiz-secrets/meet-service-key:ro
+    networks:
+      shared: {}
+      quiz_host:
+        ipv4_address: 172.30.43.4
+networks:
+  shared:
+    external: true
+    name: ${QUIZ_SHARED_NETWORK:?Set the existing GitSail shared network name}
+  quiz_host:
+    external: true
+    name: calls-quiz-host

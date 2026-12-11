@@ -1,0 +1,83 @@
+# Enable only after the required secrets, TLS, DB and Manager/Meet network overlays are provisioned.
+app:
+  env:
+    SPRING_CONFIG_IMPORT: configtree:/run/secrets/
+    QUIZ_DB_URL: jdbc:postgresql://postgres:5432/plugin_quiz?sslmode=verify-full&sslrootcert=/run/secrets/postgres-ca.pem
+    QUIZ_DB_USER: quiz_app
+    QUIZ_MIGRATION_USER: quiz_migrator
+    QUIZ_MEET_BASE_URL: https://quiz-meet-service.vareonix.cc/meet
+    QUIZ_MEET_SERVICE_KEY_FILE: /run/secrets/meet-service-key
+    QUIZ_STREAM_API_TARGET: calls.vareonix.cc:443
+    QUIZ_ENCRYPTION_KEY_FILE: /run/secrets/encryption-primary
+    QUIZ_CONTROL_ENABLED: 'true'
+    QUIZ_CONTROL_BIND_ADDRESS: 127.0.0.1
+    QUIZ_CONTROL_PORT: '8082'
+    QUIZ_CONTROL_ALLOWED_SOURCES: 127.0.0.1
+    JAVA_TOOL_OPTIONS: '-XX:MaxRAMPercentage=70.0 -XX:+ExitOnOutOfMemoryError -Djavax.net.ssl.trustStore=/run/secrets/truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit'
+
+compose:
+  x-gitsail:
+    enabled: false
+  services:
+    quiz:
+      image: ghcr.io/dwspurpleteam/quiz:af0c50d27aa27740f5c0d3767b35799b10289dd0
+      env_file: [./configs/service.env]
+      read_only: true
+      tmpfs: [/tmp:size=128m,mode=1777]
+      cap_drop: [ALL]
+      security_opt: [no-new-privileges:true]
+      mem_limit: 1g
+      stop_grace_period: 30s
+      deploy:
+        replicas: 1
+      volumes:
+        - /srv/dwspurpleteam/quiz/prod/secrets:/run/secrets:ro
+      networks:
+        shared: {}
+        quiz_control:
+          ipv4_address: 172.30.42.3
+          aliases: [quiz-control.vareonix.cc]
+        quiz_host:
+          ipv4_address: 172.30.43.3
+    quiz-control-tls:
+      image: nginx:1.28.2-alpine
+      user: '101:101'
+      network_mode: service:quiz
+      depends_on: [quiz]
+      read_only: true
+      tmpfs: [/tmp:size=16m,mode=1777]
+      cap_drop: [ALL]
+      cap_add: [NET_BIND_SERVICE]
+      security_opt: [no-new-privileges:true]
+      volumes:
+        - ./configs/control-tls.conf:/etc/nginx/nginx.conf:ro
+        - /srv/dwspurpleteam/quiz/prod/tls:/run/tls:ro
+    quiz-meet-tls:
+      image: nginx:1.28.2-alpine
+      user: '101:101'
+      read_only: true
+      tmpfs: [/tmp:size=16m,mode=1777]
+      cap_drop: [ALL]
+      cap_add: [NET_BIND_SERVICE]
+      security_opt: [no-new-privileges:true]
+      volumes:
+        - ./configs/meet-service-tls.conf:/etc/nginx/nginx.conf:ro
+        - /srv/dwspurpleteam/quiz/prod/tls:/run/tls:ro
+      networks:
+        quiz_host:
+          ipv4_address: 172.30.43.2
+          aliases: [quiz-meet-service.vareonix.cc]
+  networks:
+    shared:
+      external: true
+      name: ${QUIZ_SHARED_NETWORK:?Set the existing GitSail shared network name}
+    quiz_control:
+      name: calls-quiz-control
+      internal: true
+      ipam:
+        config: [{subnet: 172.30.42.0/29}]
+    quiz_host:
+      name: calls-quiz-host
+      internal: true
+      ipam:
+        config: [{subnet: 172.30.43.0/29}]

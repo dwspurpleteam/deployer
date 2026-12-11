@@ -1,0 +1,15 @@
+# Merge into the generated Manager Compose AFTER the Quiz-owned private networks exist.
+# GitSail reconciles apps independently; persist the equivalent configuration in Manager vars before enabling.
+services:
+  pluginmanager:
+    networks:
+      shared: {}
+      quiz_control:
+        ipv4_address: 172.30.42.2
+networks:
+  shared:
+    external: true
+    name: ${QUIZ_SHARED_NETWORK:?Set the existing GitSail shared network name}
+  quiz_control:
+    external: true
+    name: calls-quiz-control
