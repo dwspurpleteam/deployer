@@ -2,6 +2,8 @@
 services:
   meet:
     environment:
+      MEET_PLUGIN_MANAGER_URL: http://pluginmanager:8080
+      MEET_PLUGIN_ACTIVATION_MOCK: 'false'
       MEET_QUIZ_SERVICE_KEY_FILE: /run/quiz-secrets/meet-service-key
       MEET_QUIZ_SERVICE_ALLOWED_SOURCES: 172.30.43.2
     volumes:
