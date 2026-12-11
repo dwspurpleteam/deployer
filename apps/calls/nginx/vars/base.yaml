@@ -1,4 +1,7 @@
 app:
+  quiz:
+    enabled: false
+    upstream: quiz:8081
   worker_processes: auto
   worker_connections: 8192
   listen: 8080
