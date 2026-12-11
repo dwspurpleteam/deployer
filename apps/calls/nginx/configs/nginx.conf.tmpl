@@ -70,7 +70,7 @@ server {
 {{ end }}
 
   # Never expose scoped Meet service operations through the public meeting route.
-  location ~* ^/meet/internal-api/v1/plugins/quiz(?:/|$) {
+  location ~* ^/meet/internal-api/v1/(?:plugin-services|plugins/quiz)(?:/|$) {
     access_log /var/log/nginx/access.log quiz_safe;
     return 404;
   }

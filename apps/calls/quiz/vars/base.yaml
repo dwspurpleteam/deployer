@@ -5,6 +5,7 @@ app:
     QUIZ_DB_URL: jdbc:postgresql://postgres:5432/plugin_quiz?sslmode=verify-full&sslrootcert=/run/secrets/postgres-ca.pem
     QUIZ_DB_USER: quiz_app
     QUIZ_MIGRATION_USER: quiz_migrator
+    QUIZ_PUBLIC_API_BASE_URL: https://calls.vareonix.cc/apps/plugin-quiz/api/v1
     QUIZ_MEET_BASE_URL: https://quiz-meet-service.vareonix.cc/meet
     QUIZ_MEET_SERVICE_KEY_FILE: /run/secrets/meet-service-key
     QUIZ_STREAM_API_TARGET: calls.vareonix.cc:443
@@ -20,7 +21,7 @@ compose:
     enabled: false
   services:
     quiz:
-      image: ghcr.io/dwspurpleteam/quiz:60dfa324daa83f84acc8b463a4e30ffc9c7213f1
+      image: ghcr.io/dwspurpleteam/quiz:4eaa498cbaee27cf4e282a2133d7aad047b652fc
       env_file: [./configs/service.env]
       read_only: true
       tmpfs: [/tmp:size=128m,mode=1777]

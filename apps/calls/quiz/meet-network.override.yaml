@@ -4,10 +4,10 @@ services:
     environment:
       MEET_PLUGIN_MANAGER_URL: http://pluginmanager:8080
       MEET_PLUGIN_ACTIVATION_MOCK: 'false'
-      MEET_QUIZ_SERVICE_KEY_FILE: /run/quiz-secrets/meet-service-key
-      MEET_QUIZ_SERVICE_ALLOWED_SOURCES: 172.30.43.2
+      MEET_PLUGIN_INTEGRATION_CONFIG_FILE: /run/plugin-config/integration.json
     volumes:
-      - /srv/dwspurpleteam/quiz/prod/secrets/meet-service-key:/run/quiz-secrets/meet-service-key:ro
+      - /srv/dwspurpleteam/quiz/prod/config/meet-plugin-integration.json:/run/plugin-config/integration.json:ro
+      - /srv/dwspurpleteam/quiz/prod/secrets/meet-service-key:/run/plugin-secrets/quiz-service-key:ro
     networks:
       shared: {}
       quiz_host:
