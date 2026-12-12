@@ -19,6 +19,18 @@ From Plugins: Gradle `networkFixtureJar bootJar`, Docker build, then `python plu
 
 Mandatory remaining gate: actual Registry/Meet/LiveKit/StreamAPI authorization and SDK events, two-user Meet browser/timer/reconnect and full verification-chain load tests. Actual Manager activate/deactivate with private DNS/CA/network attachment has passed with host peers replaced by fixtures. Record exact deployed images and ingress/firewall inspection before enabling outside the isolated stage.
 
+Update12.12.2026: real isolated Meet/Manager/Registry/LiveKit/StreamAPI/Quiz browser activation, answers,
+results, role changes/revocation, sibling navigation and deactivation passed. This supersedes those pending
+items above; full10x30 latency acceptance remains OPEN. Unchanged Attendance1.0.2 with original SDK17.1
+passed activation, real StreamAPI join/leave, legacy identity, CSV and deactivation (DOM click used for CSV).
+Published candidate pins: Meet9f8c7d1 digestsha256:1b9754454c4060b51f70332490f863831c9aeabf03e0d775a6895fc289ecbf4b;
+Quiz2a6916a digestsha256:c580ee497e4f6ae9676cfdef61537a1c543cf3fe76dff72f555fa5087a27c8f7.
+Both consume the same SDK build27.1. Branch image workflows do not dispatch deployment; app remains disabled.
+When replacing/restarting the isolated Quiz primary container, recreate/restart its control TLS sidecar AFTER
+the primary so its container network namespace is current; use the complete nginx.conf and /run/tls mounts
+from the overlay. Reload proxies after replacing upstream containers. A healthy public UI alone does not
+prove private control readiness: check actual Manager activation and TLS/control response as well.
+
 Isolated Manager application exercise subsequently PASS with image612e028c43dcb23dad85f1f470306d19565dd0b9 (digestsha256:6a93acae15375753e17ddc639ffd180161d486a8823dae2186e4ab878025b655): actual Registry HTTP resolution, HTTPS control activate, SDK-ready ACTIVE, SIGKILL restart9.094s, pg_dump/restore12.563s, exact answer/receipt replay, private HTTPS deactivate to STOPPED. Uses test peers for Registry/Meet/StreamAPI, so their full integration remains open. The old baseline Manager73f132f has no deactivate API; the Quiz overlay pins the agreed612e028 implementation and adds its CA truststore. Quiz receiver must include the optional-null initialContext fix (new branch image after af0c50d).
 
 ## Generic secure launch v2 configuration
