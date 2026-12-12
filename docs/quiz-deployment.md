@@ -23,8 +23,8 @@ Update12.12.2026: real isolated Meet/Manager/Registry/LiveKit/StreamAPI/Quiz bro
 results, role changes/revocation, sibling navigation and deactivation passed. This supersedes those pending
 items above; full10x30 latency acceptance remains OPEN. Unchanged Attendance1.0.2 with original SDK17.1
 passed activation, real StreamAPI join/leave, legacy identity, CSV and deactivation (DOM click used for CSV).
-Published candidate pins: Meet9f8c7d1 digestsha256:1b9754454c4060b51f70332490f863831c9aeabf03e0d775a6895fc289ecbf4b;
-Quiz2a6916a digestsha256:c580ee497e4f6ae9676cfdef61537a1c543cf3fe76dff72f555fa5087a27c8f7.
+Published candidate pins: Meet3f918195 digestsha256:e327632f8f7bb64a090ac0a0f435332b5e0c80c0e2c3b1e12b4178be6cbf21f2;
+Quiz0f8db9a digestsha256:5195739e05fe9dddc2f6de606a1a3b407fa6cbe3515e3e8b5b438cb18bcf16dc.
 Both consume the same SDK build27.1. Branch image workflows do not dispatch deployment; app remains disabled.
 When replacing/restarting the isolated Quiz primary container, recreate/restart its control TLS sidecar AFTER
 the primary so its container network namespace is current; use the complete nginx.conf and /run/tls mounts

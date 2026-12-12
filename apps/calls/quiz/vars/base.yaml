@@ -21,7 +21,7 @@ compose:
     enabled: false
   services:
     quiz:
-      image: ghcr.io/dwspurpleteam/quiz:2a6916a786559c67d730fd143c54d39f579fb75a
+      image: ghcr.io/dwspurpleteam/quiz:0f8db9a46aac6df7d14203bd17ba6dfffb741167
       env_file: [./configs/service.env]
       read_only: true
       tmpfs: [/tmp:size=128m,mode=1777]
