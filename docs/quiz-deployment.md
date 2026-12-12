@@ -17,14 +17,18 @@ Stage must use separate certificates, secrets, database, network names and non-o
 
 From Plugins: Gradle `networkFixtureJar bootJar`, Docker build, then `python plugin-quiz/scripts/network-smoke.py --deployer ../deployer --image <local-image>`. It creates isolated networks and temporary CA/secrets, publishes no host ports, and removes only its own containers/networks. Uses actual deployment TLS configs/public routing block/provisioning SQL, packaged non-root JVM, PostgreSQL verify-full and real Java SDK1.1.0 against test peers. Exercises caller ACL, public deny, SIGKILL recovery, answer/receipt replay and pg_dump/restore. Its Manager image runs **curl only**; Meet/StreamAPI peers are fixtures. This does not prove command delivery by the actual Manager application, real Meet/LiveKit authorization, public host firewall isolation, or a full platform browser flow.
 
-Mandatory remaining gate: actual Registry/Meet/LiveKit/StreamAPI authorization and SDK events, two-user Meet browser/timer/reconnect and full verification-chain load tests. Actual Manager activate/deactivate with private DNS/CA/network attachment has passed with host peers replaced by fixtures. Record exact deployed images and ingress/firewall inspection before enabling outside the isolated stage.
+Remaining acceptance gate: full verification-chain10x30 aggregate latency. Actual Registry/Meet/LiveKit/StreamAPI,
+two-user production UI, all9 timer/reveal combinations, role changes/revocation, synthetic second client,
+private service ownership/scopes and process recovery have passed on the isolated platform. PostgreSQL
+backup/restore passed the separate packaged network smoke; its host peers are fixtures. Record exact
+deployed images and ingress/firewall inspection before enabling outside the isolated stage.
 
 Update12.12.2026: real isolated Meet/Manager/Registry/LiveKit/StreamAPI/Quiz browser activation, answers,
 results, role changes/revocation, sibling navigation and deactivation passed. This supersedes those pending
 items above; full10x30 latency acceptance remains OPEN. Unchanged Attendance1.0.2 with original SDK17.1
 passed activation, real StreamAPI join/leave, legacy identity, CSV and deactivation (DOM click used for CSV).
 Published candidate pins: Meet3f918195 digestsha256:e327632f8f7bb64a090ac0a0f435332b5e0c80c0e2c3b1e12b4178be6cbf21f2;
-Quiz0f8db9a digestsha256:5195739e05fe9dddc2f6de606a1a3b407fa6cbe3515e3e8b5b438cb18bcf16dc.
+Quiz2221eae digestsha256:e29d3ce65f2a4ec6a5b7afaf6878c7bfb8b65e2061f5d4e0f1e01158e23ef880.
 Both consume the same SDK build27.1. Branch image workflows do not dispatch deployment; app remains disabled.
 When replacing/restarting the isolated Quiz primary container, recreate/restart its control TLS sidecar AFTER
 the primary so its container network namespace is current; use the complete nginx.conf and /run/tls mounts
