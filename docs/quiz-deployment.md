@@ -1,3 +1,5 @@
+> Final technical acceptance13.12: AC0201x30 PASS in Plugins49144115903/job151176910041, aggregate conservative p95=524ms/max778ms;90 answers+90 exact replays/30 stable SSE, no recorded retries/privacy/browser/stream errors. Full actual functional/security/probe also PASS; SIGKILL6289ms. Runtime image a5d667b remains pinned: no production-source changes since that binary.300-user result is supplementary and exceeds1s; no further optimization. No production enable/deploy. Older pending notes below are historical.
+
 # Quiz: isolated deployment candidate
 
 Branch `feature/42/quiz-deployment` adds a **disabled** GitSail app. No production deployment is performed. Enable only after the following provisioning and platform checks; the example overlays are not automatically installed in independently reconciled Manager/Meet apps.
