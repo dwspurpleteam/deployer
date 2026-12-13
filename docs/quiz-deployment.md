@@ -15,27 +15,45 @@ Stage must use separate certificates, secrets, database, network names and non-o
 
 ## Available verification
 
-From Plugins: Gradle `networkFixtureJar bootJar`, Docker build, then `python plugin-quiz/scripts/network-smoke.py --deployer ../deployer --image <local-image>`. It creates isolated networks and temporary CA/secrets, publishes no host ports, and removes only its own containers/networks. Uses actual deployment TLS configs/public routing block/provisioning SQL, packaged non-root JVM, PostgreSQL verify-full and real Java SDK1.1.0 against test peers. Exercises caller ACL, public deny, SIGKILL recovery, answer/receipt replay and pg_dump/restore. Its Manager image runs **curl only**; Meet/StreamAPI peers are fixtures. This does not prove command delivery by the actual Manager application, real Meet/LiveKit authorization, public host firewall isolation, or a full platform browser flow.
+Current review candidate (13.12.2026), still DISABLED:
 
-Remaining acceptance gate: full verification-chain10x30 aggregate latency. Actual Registry/Meet/LiveKit/StreamAPI,
-two-user production UI, all9 timer/reveal combinations, role changes/revocation, synthetic second client,
-private service ownership/scopes and process recovery have passed on the isolated platform. PostgreSQL
-backup/restore passed the separate packaged network smoke; its host peers are fixtures. Record exact
-deployed images and ingress/firewall inspection before enabling outside the isolated stage.
+- Meet3f918195cabedca9ed178c34b5d305edadae1784, digestsha256:e327632f8f7bb64a090ac0a0f435332b5e0c80c0e2c3b1e12b4178be6cbf21f2.
+- Quiza5d667bf16c1f4228a5131a73f5739840063bbe9, digestsha256:e8d9991a7065c5f892b73b50c7dc1873c24d45981839901de3bfe6625f0bd69d.
+- Both consume the identical published SDK build27.1, SHA256150affbd831c73328ac09fbecf295d0e26e2b47c283025e6318881d3551e3db9.
+  Quiz application.jar is byte-identical to the final functional candidate2624c40:
+  SHA256ea640fd61c7cd901b21d69120b5f9eb3a3053298579d52194f6723d216133282.
 
-Update12.12.2026: real isolated Meet/Manager/Registry/LiveKit/StreamAPI/Quiz browser activation, answers,
-results, role changes/revocation, sibling navigation and deactivation passed. This supersedes those pending
-items above; full10x30 latency acceptance remains OPEN. Unchanged Attendance1.0.2 with original SDK17.1
-passed activation, real StreamAPI join/leave, legacy identity, CSV and deactivation (DOM click used for CSV).
-Published candidate pins: Meet3f918195 digestsha256:e327632f8f7bb64a090ac0a0f435332b5e0c80c0e2c3b1e12b4178be6cbf21f2;
-Quiz2221eae digestsha256:e29d3ce65f2a4ec6a5b7afaf6878c7bfb8b65e2061f5d4e0f1e01158e23ef880.
-Both consume the same SDK build27.1. Branch image workflows do not dispatch deployment; app remains disabled.
-When replacing/restarting the isolated Quiz primary container, recreate/restart its control TLS sidecar AFTER
-the primary so its container network namespace is current; use the complete nginx.conf and /run/tls mounts
-from the overlay. Reload proxies after replacing upstream containers. A healthy public UI alone does not
-prove private control readiness: check actual Manager activation and TLS/control response as well.
+Actual isolated Meet/Manager/Registry/Redis/Mongo/LiveKit/StreamAPI/Quiz/PostgreSQL checks passed:
+production moderator/participant UI, all9 timer/reveal combinations, local Continue without global
+mutation, replacement/receipt replay, privacy, navigation/sibling spoof, current role downgrade,
+revocation and deactivation. Minimal second client passed same-origin different-prefix SDK refresh,
+foreign grant/activation rejection and service scopes. Actual SIGKILL receipt recovery8900ms.
+Actual platform PG backup/restore passed28007ms with10 exact table fingerprints, encrypted activation
+credentials, answers/receipts/library, real SDK reconnect and a new timed run; storage/recovery code
+and V1-V5 are unchanged. Original test DB and other components' data were retained.
 
-Isolated Manager application exercise subsequently PASS with image612e028c43dcb23dad85f1f470306d19565dd0b9 (digestsha256:6a93acae15375753e17ddc639ffd180161d486a8823dae2186e4ab878025b655): actual Registry HTTP resolution, HTTPS control activate, SDK-ready ACTIVE, SIGKILL restart9.094s, pg_dump/restore12.563s, exact answer/receipt replay, private HTTPS deactivate to STOPPED. Uses test peers for Registry/Meet/StreamAPI, so their full integration remains open. The old baseline Manager73f132f has no deactivate API; the Quiz overlay pins the agreed612e028 implementation and adds its CA truststore. Quiz receiver must include the optional-null initialContext fix (new branch image after af0c50d).
+Unchanged published Attendance1.0.2 with original SDK17.1 passed actual Manager activation, StreamAPI
+join/leave, legacy launch/identity, CSV bytes and deactivation. CSV used a DOM button click; no claim
+of coordinate-click coverage. No Attendance source/dependency change.
+
+AC020 latency remains OPEN until the native Linux full10x30 job completes. Local full-chain runs
+verified900 answers/900 exact replays and300 sustained SSE, but old offset-calibrated latency claims
+were invalidated by clock slew/backwards timestamps. No authorization cache, relaxed retry budget
+or security fallback was introduced. Current Linux candidate runs in Plugins workflow49096214400;
+inspect actual job/logs and plugin-quiz/docs/implementation-progress.md before enabling. Unit CI,
+a skipped platform job or fixture smoke does not close this gate. Branch publication never dispatches
+production deployment; app/public route remain disabled.
+
+Supplementary packaged network smoke: from Plugins run Gradle `networkFixtureJar bootJar`, build the
+image, then `python plugin-quiz/scripts/network-smoke.py --deployer ../deployer --image <image>`.
+It checks actual TLS configs/source ACL/public deny/PG verify-full/Java SDK, SIGKILL and dump/restore;
+Meet/Registry/StreamAPI peers are fixtures. `--manager-app` additionally uses the real pinned Manager.
+It supplements the actual platform evidence above. Inspect real host firewall/no-direct-port exposure,
+network names and independently reconciled Manager/Meet overlays before any non-isolated installation.
+
+When replacing/restarting Quiz, recreate/restart its control TLS sidecar AFTER the primary so the
+container network namespace is current; retain the complete nginx.conf and /run/tls mounts. Reload
+proxies after upstream replacement and check real Manager control, not only public UI health.
 
 ## Generic secure launch v2 configuration
 
@@ -47,4 +65,4 @@ Private proxy forwards Authorization to `/meet/internal-api/v1/plugin-services/a
 
 The host fetches the registered frontend entry with redirects rejected, then renders a sandboxed srcdoc with a document proof. Static frontend fetch must permit the trusted Meet origin (same-origin in this deployment); opaque iframe assets still require existing Origin:null CORS. Entry HTML and its scripts are trusted registered code; arbitrary redirects/documents receive no grants. Preserve sandbox isolation, no credentials in URLs, and no redirect credential forwarding. Validate navigation/reload and two plugins on the same origin before claiming the security gate passed.
 
-Latest generic v2 network smoke PASS (packaged Quiz4eaa498, actual unchanged Manager612e028, published SDK build.27.1): private TLS/ACL/public deny, SIGKILL recovery20.937s, PostgreSQL dump/restore19.109s, exact answer/receipt replay. Meet/Registry/StreamAPI peers remain fixtures in this smoke. Published Quiz image digest: sha256:bed6dd6be609a30fa81a774f1ae5d0519475592a66bf992c8a543b1954b67837. Full-chain stage gates remain open.
+Latest generic v2 network smoke PASS (packaged Quiz4eaa498, actual unchanged Manager612e028, published SDK build.27.1): private TLS/ACL/public deny, SIGKILL recovery20.937s, PostgreSQL dump/restore19.109s, exact answer/receipt replay. Meet/Registry/StreamAPI peers remain fixtures in this smoke. Published Quiz image digest: sha256:bed6dd6be609a30fa81a774f1ae5d0519475592a66bf992c8a543b1954b67837. Full-chain functional/security evidence is above; AC020 is still pending.
