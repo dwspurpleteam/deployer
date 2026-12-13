@@ -36,10 +36,9 @@ Unchanged published Attendance1.0.2 with original SDK17.1 passed actual Manager 
 join/leave, legacy launch/identity, CSV bytes and deactivation. CSV used a DOM button click; no claim
 of coordinate-click coverage. No Attendance source/dependency change.
 
-AC020 latency remains OPEN until the native Linux full10x30 job completes. Local full-chain runs
-verified900 answers/900 exact replays and300 sustained SSE, but old offset-calibrated latency claims
+AC020 latency remains OPEN until the native Linux ONE-call30 job completes. User decision13.12 makes10x30 supplementary capacity characterization only; no further production optimization for300 participants. Supplementary native workflow49100754992 verified900 answers/900 exact replays and300 sustained SSE but exceeded1s; its numeric artifact16671355576 records the known capacity limit. Local old offset-calibrated latency claims
 were invalidated by clock slew/backwards timestamps. No authorization cache, relaxed retry budget
-or security fallback was introduced. Current Linux candidate runs in Plugins workflow49096214400;
+or security fallback was introduced. Current single-call candidate runs in Plugins workflow49144115903;
 inspect actual job/logs and plugin-quiz/docs/implementation-progress.md before enabling. Unit CI,
 a skipped platform job or fixture smoke does not close this gate. Branch publication never dispatches
 production deployment; app/public route remain disabled.
