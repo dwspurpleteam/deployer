@@ -1,69 +1,58 @@
-> Final technical acceptance13.12: AC0201x30 PASS in Plugins49144115903/job151176910041, aggregate conservative p95=524ms/max778ms;90 answers+90 exact replays/30 stable SSE, no recorded retries/privacy/browser/stream errors. Full actual functional/security/probe also PASS; SIGKILL6289ms. Runtime image a5d667b remains pinned: no production-source changes since that binary.300-user result is supplementary and exceeds1s; no further optimization. No production enable/deploy. Older pending notes below are historical.
+# Развёртывание Quiz
 
-# Quiz: isolated deployment candidate
+Deployer содержит GitSail app и конфигурацию безопасного запуска Quiz в существующей платформе. Приложение и public route **выключены по умолчанию**; stage также выключен до подготовки отдельных секретов/сертификатов. Production deployment не выполнялся. Этот документ описывает действующую конфигурацию, а не разрешение включить production.
 
-Branch `feature/42/quiz-deployment` adds a **disabled** GitSail app. No production deployment is performed. Enable only after the following provisioning and platform checks; the example overlays are not automatically installed in independently reconciled Manager/Meet apps.
+Функции/архитектура Quiz: [plugins](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/README.md); generic service authentication и secure context: [Meet](https://github.com/dwspurpleteam/openvidu-meet/blob/feature/42/quiz-host-backend/docs/plugin-integration.md). Здесь описывается только инфраструктурная ответственность.
 
-1. Publish the verified Quiz image through the Plugins branch workflow, then pin its full source SHA in `apps/calls/quiz/vars/base.yaml`. Keep one replica. Determine the actual existing GitSail shared network and set `QUIZ_SHARED_NETWORK`; check that the two /29 subnets do not overlap host networks.
-2. Provision PostgreSQL TLS with a CA-validated certificate whose SAN contains `postgres`. Run `quiz/provisioning/create-database.sql` using an administrator connection and environment variables `QUIZ_APP_DB_PASSWORD` and `QUIZ_MIGRATION_DB_PASSWORD` (never command-line password arguments or SQL tracing). Runtime `quiz_app` has DML only; Flyway uses `quiz_migrator`. Re-running does not rotate existing passwords. Coordinate explicit DB/file password rotation separately.
-3. Populate `/srv/dwspurpleteam/quiz/prod/secrets` outside Git. Required files: `spring.datasource.password`, `spring.flyway.password`, `postgres-ca.pem`, `meet-service-key` (32 random bytes, base64url without padding), `encryption-primary` (32 random bytes, base64), and `truststore.p12` containing the private host/StreamAPI CA plus required public roots. Store backup keys separately from PostgreSQL; retain old key IDs during rotation. Files must be readable by Quiz UID10001, with restrictive host permissions. Truststore password `changeit` protects public CA material, not credentials.
-4. Provision `/srv/dwspurpleteam/quiz/prod/tls/{control,meet-service}.{crt,key}` with SANs `quiz-control.vareonix.cc` and `quiz-meet-service.vareonix.cc`. Nginx runs UID101; keys must be readable only by that UID (0400), certificates may be 0444. Configure Manager's JVM truststore to trust the control CA. Both URLs are HTTPS FQDNs compatible with Registry schema1.1; resolve them only on the private Docker networks. No public DNS, port publication, or public reverse proxy route to control is required.
-5. Persist the equivalent of `manager-network.override.yaml` in Manager's GitSail configuration: retain its shared network and attach **only Manager** at172.30.42.2 to `calls-quiz-control`. Quiz TLS listens only172.30.42.3:443 and permits that actual TCP peer. `/control` upstream is Quiz loopback8082. Arbitrary callers on the shared network cannot reach that listener. Forwarded headers never grant access.
-6. Persist `meet-network.override.yaml` in Meet: retain its shared network, attach172.30.43.4 to `calls-quiz-host`, mount the **same separate scoped** service key and permit only TCP peer172.30.43.2. Install the generic v2 Meet branch image pinned in Plugins integration-pins.json; the old Quiz-specific host is incompatible. Render and mount the integration config described below. This source ACL prevents bypass via Meet's shared-network port6080, even with a valid scoped key. The TLS sidecar permits only Quiz172.30.43.3. Never reuse Meet's admin key. Check any separately published Meet ports/firewall configuration too.
-7. Enable the Quiz GitSail app, then `nginx.app.quiz.enabled`. Public prefix `/apps/plugin-quiz/` routes only to HTTP8081, with no SSE buffering/cache; `/control` is denied by the public servlet. The case-insensitive public Meet service-path deny also applies when Quiz UI is disabled. Browser launch endpoints keep existing room-member authentication. Default proxy URI normalization and Spring's deny-by-default routing must remain enabled.
-8. Register `plugins/plugin-quiz/manifests/plugin-quiz-0.1.0-manifest-1.1.json` in the existing Registry; allow exactly its seven StreamAPI events. Verify the actual StreamAPI target's TLS CA and hostname; no plaintext or hostname-verification fallback. Install the pinned Meet frontend/backend and secure frontend SDK before stage browser acceptance.
+## Состав и закреплённые артефакты
 
-Stage must use separate certificates, secrets, database, network names and non-overlapping subnets; `vars/stage.yaml` deliberately stays disabled until these are supplied. Do not copy production credentials. Rollback: disable public Quiz routing, stop Quiz and private proxies, retain PostgreSQL and encryption keys. Restore/recovery and rotation procedures are in Plugins `plugin-quiz/docs/operations.md`.
+Конфигурация находится в [apps/calls/quiz](../apps/calls/quiz): одна реплика Quiz, control TLS sidecar и private Meet TLS proxy; PostgreSQL использует отдельную DB/roles. Existing shared network сохраняется, private `/29` сети добавляются overlays для отдельно reconciled Manager и Meet. Автоматически установить эти overlays в другие GitSail apps конфигурация Quiz не может.
 
-## Available verification
+| Артефакт | Закрепление |
+|---|---|
+| Quiz | `ghcr.io/dwspurpleteam/quiz:a5d667bf16c1f4228a5131a73f5739840063bbe9`, digest `sha256:e8d9991a7065c5f892b73b50c7dc1873c24d45981839901de3bfe6625f0bd69d` |
+| Meet | source `3f918195cabedca9ed178c34b5d305edadae1784`, digest `sha256:e327632f8f7bb64a090ac0a0f435332b5e0c80c0e2c3b1e12b4178be6cbf21f2` |
+| Общий frontend SDK | build `27.1`, source `c05d5f44d7a03be8b3e7bfe707dcab94a580537e`, tarball SHA-256 `150affbd831c73328ac09fbecf295d0e26e2b47c283025e6318881d3551e3db9` |
 
-Current review candidate (13.12.2026), still DISABLED:
+Поздние изменения тестов/документации не требуют замены runtime: проверенный `application.jar` byte-identical, SHA-256 `ea640fd61c7cd901b21d69120b5f9eb3a3053298579d52194f6723d216133282`. Source/package/image refs зависимостей: [integration-pins.json](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/contracts/v1/integration-pins.json). Для secure v2 установить совместимые Meet и Quiz с одним SDK artifact; secure v1 не имеет потребителей, dual support не требуется. Legacy Attendance сохраняет свою версию SDK.
 
-- Meet3f918195cabedca9ed178c34b5d305edadae1784, digestsha256:e327632f8f7bb64a090ac0a0f435332b5e0c80c0e2c3b1e12b4178be6cbf21f2.
-- Quiza5d667bf16c1f4228a5131a73f5739840063bbe9, digestsha256:e8d9991a7065c5f892b73b50c7dc1873c24d45981839901de3bfe6625f0bd69d.
-- Both consume the identical published SDK build27.1, SHA256150affbd831c73328ac09fbecf295d0e26e2b47c283025e6318881d3551e3db9.
-  Quiz application.jar is byte-identical to the final functional candidate2624c40:
-  SHA256ea640fd61c7cd901b21d69120b5f9eb3a3053298579d52194f6723d216133282.
+## Provisioning
 
-Actual isolated Meet/Manager/Registry/Redis/Mongo/LiveKit/StreamAPI/Quiz/PostgreSQL checks passed:
-production moderator/participant UI, all9 timer/reveal combinations, local Continue without global
-mutation, replacement/receipt replay, privacy, navigation/sibling spoof, current role downgrade,
-revocation and deactivation. Minimal second client passed same-origin different-prefix SDK refresh,
-foreign grant/activation rejection and service scopes. Actual SIGKILL receipt recovery8900ms.
-Actual platform PG backup/restore passed28007ms with10 exact table fingerprints, encrypted activation
-credentials, answers/receipts/library, real SDK reconnect and a new timed run; storage/recovery code
-and V1-V5 are unchanged. Original test DB and other components' data were retained.
+1. Проверить существующую shared Docker network и задать `QUIZ_SHARED_NETWORK`. Проверить отсутствие overlap `172.30.42.0/29` и `172.30.43.0/29` с host/другими сетями. Stage использует собственные имена, непересекающиеся subnets, DB, секреты и сертификаты; production credentials туда не копируются.
+2. Подготовить PostgreSQL TLS: доверенный CA, SAN `postgres`, URL с `sslmode=verify-full`. Выполнить [create-database.sql](../apps/calls/quiz/provisioning/create-database.sql) через administrator connection с `QUIZ_APP_DB_PASSWORD` и `QUIZ_MIGRATION_DB_PASSWORD` в защищённом окружении, без CLI passwords/SQL tracing. `quiz_app` имеет DML, `quiz_migrator` — права миграций собственной schema. Повтор provisioning не ротирует существующие пароли.
+3. Подготовить `/srv/dwspurpleteam/quiz/prod/secrets`: `spring.datasource.password`, `spring.flyway.password`, `postgres-ca.pem`, `meet-service-key` (32 random bytes base64url без padding), `encryption-primary` (32 bytes base64), `truststore.p12` с нужными public roots и private Meet/StreamAPI CA. Доступ только нужному UID, Quiz — UID 10001. Encryption keys резервировать отдельно от DB, старые keyIds сохранять до истечения backups. Пароль truststore `changeit` защищает публичный CA material, а не service secrets.
+4. Подготовить `/srv/dwspurpleteam/quiz/prod/tls/{control,meet-service}.{crt,key}` с SAN `quiz-control.vareonix.cc` и `quiz-meet-service.vareonix.cc`. NGINX UID 101 читает ключи с mode 0400; сертификаты могут быть 0444. Manager JVM truststore должен доверять control CA. FQDN резолвятся только в private Docker networks; public DNS/ports для control не нужны.
+5. Сохранить эквивалент [manager-network.override.yaml](../apps/calls/quiz/manager-network.override.yaml) в конфигурации Manager: сохранить shared network, добавить **только Manager** `172.30.42.2` в control network. Quiz TLS слушает `172.30.42.3:443` и разрешает этот TCP peer; upstream control — loopback `8082`. Forwarded headers не дают прав.
+6. Сохранить [meet-network.override.yaml](../apps/calls/quiz/meet-network.override.yaml) в Meet: shared network плюс `172.30.43.4`, отдельный service key, generic integration config. Private Meet proxy `172.30.43.2` принимает только Quiz `172.30.43.3`; Meet разрешает service requests только от proxy TCP source. Это закрывает обход через shared-network порт Meet 6080 даже при наличии credential. Отдельно проверить published ports/host firewall.
 
-Unchanged published Attendance1.0.2 with original SDK17.1 passed actual Manager activation, StreamAPI
-join/leave, legacy launch/identity, CSV bytes and deactivation. CSV used a DOM button click; no claim
-of coordinate-click coverage. No Attendance source/dependency change.
+Quiz работает read-only, с tmpfs, no-new-privileges и сброшенными capabilities; memory limit 1 GiB, `MaxRAMPercentage=70`, `ExitOnOutOfMemoryError`. Одна реплика, stop/start. Runtime URL/secret paths и остальные значения находятся в [vars/base.yaml](../apps/calls/quiz/vars/base.yaml), configtree используется для DB passwords. Настройки не являются обещанием производительности на любом hardware.
 
-AC020 latency remains OPEN until the native Linux ONE-call30 job completes. User decision13.12 makes10x30 supplementary capacity characterization only; no further production optimization for300 participants. Supplementary native workflow49100754992 verified900 answers/900 exact replays and300 sustained SSE but exceeded1s; its numeric artifact16671355576 records the known capacity limit. Local old offset-calibrated latency claims
-were invalidated by clock slew/backwards timestamps. No authorization cache, relaxed retry budget
-or security fallback was introduced. Current single-call candidate runs in Plugins workflow49144115903;
-inspect actual job/logs and plugin-quiz/docs/implementation-progress.md before enabling. Unit CI,
-a skipped platform job or fixture smoke does not close this gate. Branch publication never dispatches
-production deployment; app/public route remain disabled.
+## Generic integration и routing
 
-Supplementary packaged network smoke: from Plugins run Gradle `networkFixtureJar bootJar`, build the
-image, then `python plugin-quiz/scripts/network-smoke.py --deployer ../deployer --image <image>`.
-It checks actual TLS configs/source ACL/public deny/PG verify-full/Java SDK, SIGKILL and dump/restore;
-Meet/Registry/StreamAPI peers are fixtures. `--manager-app` additionally uses the real pinned Manager.
-It supplements the actual platform evidence above. Inspect real host firewall/no-direct-port exposure,
-network names and independently reconciled Manager/Meet overlays before any non-isolated installation.
+Отрендерить [meet-plugin-integration.json.tmpl](../apps/calls/quiz/configs/meet-plugin-integration.json.tmpl) в `/srv/dwspurpleteam/quiz/prod/config/meet-plugin-integration.json`, смонтировать read-only через `MEET_PLUGIN_INTEGRATION_CONFIG_FILE`. Service key в Meet — `/run/plugin-secrets/quiz-service-key`, содержимое совпадает с отдельным Quiz credential, а не с admin key.
 
-When replacing/restarting Quiz, recreate/restart its control TLS sidecar AFTER the primary so the
-container network namespace is current; retain the complete nginx.conf and /run/tls mounts. Reload
-proxies after upstream replacement and check real Manager control, not only public UI health.
+Запись Quiz содержит только `pluginId`, `launchEnabled`, доверенный `apiBaseUrl`, `serviceKeyFile`, точные `allowedSources` и scopes `grant.verify`, `call.roster.read`, `call.lifecycle.read`. Это не копия manifest/Registry catalog. API base — canonical HTTPS на origin зарегистрированного frontend; version/registry/frontend URL определяются существующими Manager/Registry. При остановке новых запусков lifecycle credential сохраняется до подтверждённого конца собственных звонков.
 
-## Generic secure launch v2 configuration
+Private proxy передаёт `Authorization` на `/meet/internal-api/v1/plugin-services/activations/{id}/...`. Public NGINX запрещает весь service namespace, а также retired specialized namespace; deny действует и при выключенном Quiz UI. Roster требует собственную ACTIVE activation, lifecycle допускает собственную STOPPED после route cleanup. Caller не выбирает произвольный callId.
 
-Secure v1 has no consumers. Install Meet/Quiz together with the same published frontend SDK artifact (build.27.1, source c05d5f44); keep the Quiz app/public route disabled until stage acceptance. Never enable production automatically.
+Public `/apps/plugin-quiz/` направляется только на порт 8081, `/control` закрыт public servlet. Сохранить default URI normalization, case-insensitive service deny, запрет buffering/cache SSE и достаточный stream timeout. Не публиковать private control/host listeners и не открывать прямые shared ingress обходы. Primary room-member token не передаётся в iframe.
 
-Render `quiz/configs/meet-plugin-integration.json.tmpl` to `/srv/dwspurpleteam/quiz/prod/config/meet-plugin-integration.json` before applying the existing Meet network overlay. Mount it read-only via MEET_PLUGIN_INTEGRATION_CONFIG_FILE. The separate Quiz service key is mounted at `/run/plugin-secrets/quiz-service-key`; its file contents stay out of Git. Manager/Registry still supply selected version and frontend URL; config contains only the approved API destination, service identity/source/scopes. No copied version catalogue.
+Meet загружает точный зарегистрированный frontend HTML без redirects и устанавливает document proof в sandboxed srcdoc. Registered HTML/scripts доверены поставке. Same-origin entry не требует cross-origin CORS; при другой topology entry разрешает trusted Meet origin, opaque assets/API — `Origin:null` без cookies. Это не заменяет grant verification. Не ослаблять CA/hostname validation, sandbox или source ACL ради загрузки UI.
 
-Private proxy forwards Authorization to `/meet/internal-api/v1/plugin-services/activations/{id}/...`; the public ingress denies the whole service namespace (and retired Quiz namespace during replacement). Roster requires ACTIVE ownership, lifecycle permits own STOPPED activations. Retain the lifecycle credential until all owned calls have an authoritative end confirmation.
+Перед включением на отдельной разрешённой среде зарегистрировать [manifest 1.1](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/manifests/plugin-quiz-0.1.0-manifest-1.1.json) и разрешить ровно объявленные семь StreamAPI event types. Проверить actual StreamAPI target, CA/hostname, совместимые Meet frontend/backend и SDK. Затем отдельно включаются app и `nginx.app.quiz.enabled`; конфигурация не включает их автоматически.
 
-The host fetches the registered frontend entry with redirects rejected, then renders a sandboxed srcdoc with a document proof. Static frontend fetch must permit the trusted Meet origin (same-origin in this deployment); opaque iframe assets still require existing Origin:null CORS. Entry HTML and its scripts are trusted registered code; arbitrary redirects/documents receive no grants. Preserve sandbox isolation, no credentials in URLs, and no redirect credential forwarding. Validate navigation/reload and two plugins on the same origin before claiming the security gate passed.
+## Обновление и восстановление
 
-Latest generic v2 network smoke PASS (packaged Quiz4eaa498, actual unchanged Manager612e028, published SDK build.27.1): private TLS/ACL/public deny, SIGKILL recovery20.937s, PostgreSQL dump/restore19.109s, exact answer/receipt replay. Meet/Registry/StreamAPI peers remain fixtures in this smoke. Published Quiz image digest: sha256:bed6dd6be609a30fa81a774f1ae5d0519475592a66bf992c8a543b1954b67837. Full-chain functional/security evidence is above; AC020 is still pending.
+При замене Quiz сначала остановить старую реплику; после старта новой пересоздать control sidecar с актуальным network namespace, сохранить mounts полного nginx.conf и `/run/tls`. Reload upstream proxies и проверить Manager activate/deactivate, а не только public health. При откате выключить public route, остановить Quiz/private proxies, сохранить PostgreSQL и encryption keys. Backup/restore, key rotation, readiness/fence, retention и метрики: [operations.md](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/docs/operations.md).
+
+Нельзя очищать общие Redis/Mongo collections, counters существующих звонков, Attendance или другие пользовательские данные. Restore Quiz в другую DB требует остановить старый ingress: fences разных DB не предотвращают split-brain. Templates не удаляются run retention.
+
+## Проверки и фактические результаты
+
+Изменённая инфраструктура проверяется существующими harness scripts в Plugins. `scripts/network-smoke.py --deployer <checkout> --image <image> --manager-app` использует реальные packaged Quiz, PostgreSQL, TLS/source ACL/public deny и Manager; Meet/Registry/StreamAPI peers в этом smoke — fixtures. Подготовка `networkFixtureJar bootJar` и image описана в scripts/Gradle.
+
+Полный `scripts/platform-smoke.py` использует реальные Meet, Manager, Registry, Redis, MongoDB, LiveKit, StreamAPI, Quiz, PostgreSQL и TLS proxies. Он проверяет фактические конфигурации listeners, private/public deny, direct/shared ingress isolation, SDK/context, role revocation, lifecycle и второго pluginId на том же origin. Команды, prerequisites, source pins и разграничение fixtures: [testing.md](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/docs/testing.md).
+
+Последний успешный полный [run 49145135141](https://github.com/dwspurpleteam/plugins/actions/runs/49145135141) на source `4e7a775` подтвердил functional/security/extensibility, SIGKILL recovery и AC-020 1×30: p95 верхней границы aggregate latency 456,7 мс, max 686,2 мс. PG dump/restore с 10 точными fingerprints и целевой Attendance regression также выполнены на изолированном полном стенде; это не автоматические проверки каждого deployer push. Дополнительный 10×30 корректен, но секундная задержка не обеспечивается; [методика и результаты](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/docs/load-testing.md).
+
+Отдельного автоматического branch CI gate deployer для этой конфигурации нет: workflows публикации/установки запускаются существующими dispatch/manual механизмами. Проверка шаблонов на полном стенде не доказывает GitSail rollout на production host, его firewall или реальное provisioning чужой среды. Line/branch coverage к deployment configuration не измерялся; production и полная приёмка всех остальных компонентов не выполнялись.
