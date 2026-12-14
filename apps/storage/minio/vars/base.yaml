@@ -33,8 +33,6 @@ app:
       - arn:aws:s3:::openvidu-appdata/*
 
 compose:
-  x-gitsail:
-    enabled: false
   services:
     minio-permissions:
       image: busybox:1.38.0
