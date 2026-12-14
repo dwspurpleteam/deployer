@@ -34,8 +34,6 @@ app:
     MEET_PLUGIN_MANAGER_URL: http://pluginmanager:8080
 
 compose:
-  x-gitsail:
-    enabled: false
   services:
     meet:
       image: ghcr.io/dwspurpleteam/meet:bd8ec280bca5ba5057fad1d8ec77a347a783e7f2

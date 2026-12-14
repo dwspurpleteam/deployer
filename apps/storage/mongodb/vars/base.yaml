@@ -17,8 +17,6 @@ app:
       db: openvidu-meet
 
 compose:
-  x-gitsail:
-    enabled: false
   services:
     mongodb-permissions:
       image: busybox:1.38.0
