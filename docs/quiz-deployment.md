@@ -10,11 +10,11 @@ Deployer содержит GitSail app и конфигурацию безопас
 
 | Артефакт | Закрепление |
 |---|---|
-| Quiz | `ghcr.io/dwspurpleteam/quiz:a5d667bf16c1f4228a5131a73f5739840063bbe9`, digest `sha256:e8d9991a7065c5f892b73b50c7dc1873c24d45981839901de3bfe6625f0bd69d` |
+| Quiz | `ghcr.io/dwspurpleteam/quiz:3eca937f97dc9100de57c21499765fc8e1222e1e`, digest `sha256:4ab22a8399c9432c204741e89bf26935955828134f87e26af36b782cfd9d5b05` |
 | Meet | source `3f918195cabedca9ed178c34b5d305edadae1784`, digest `sha256:e327632f8f7bb64a090ac0a0f435332b5e0c80c0e2c3b1e12b4178be6cbf21f2` |
 | Общий frontend SDK | build `27.1`, source `c05d5f44d7a03be8b3e7bfe707dcab94a580537e`, tarball SHA-256 `150affbd831c73328ac09fbecf295d0e26e2b47c283025e6318881d3551e3db9` |
 
-Поздние изменения тестов/документации не требуют замены runtime: проверенный `application.jar` byte-identical, SHA-256 `ea640fd61c7cd901b21d69120b5f9eb3a3053298579d52194f6723d216133282`. Source/package/image refs зависимостей: [integration-pins.json](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/contracts/v1/integration-pins.json). Для secure v2 установить совместимые Meet и Quiz с одним SDK artifact; secure v1 не имеет потребителей, dual support не требуется. Legacy Attendance сохраняет свою версию SDK.
+Проверенный опубликованный `application.jar`: SHA-256 `73e2a56522d28d4547ad0b08625dfd2a3281b69104777b422d83378788d4f3ae`. Авторинг и библиотека используют Spring Data JPA/Hibernate; остальные persistence-пути сохраняют JDBC. Flyway V1–V5 не изменены, Hibernate работает с schema validation, OSIV отключён. Source/package/image refs зависимостей: [integration-pins.json](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/contracts/v1/integration-pins.json). Для secure v2 установить совместимые Meet и Quiz с одним SDK artifact; secure v1 не имеет потребителей, dual support не требуется. Legacy Attendance сохраняет свою версию SDK.
 
 ## Provisioning
 
@@ -53,6 +53,6 @@ Meet загружает точный зарегистрированный fronte
 
 Полный `scripts/platform-smoke.py` использует реальные Meet, Manager, Registry, Redis, MongoDB, LiveKit, StreamAPI, Quiz, PostgreSQL и TLS proxies. Он проверяет фактические конфигурации listeners, private/public deny, direct/shared ingress isolation, SDK/context, role revocation, lifecycle и второго pluginId на том же origin. Команды, prerequisites, source pins и разграничение fixtures: [testing.md](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/docs/testing.md).
 
-Последний успешный полный [run 49145135141](https://github.com/dwspurpleteam/plugins/actions/runs/49145135141) на source `4e7a775` подтвердил functional/security/extensibility, SIGKILL recovery и AC-020 1×30: p95 верхней границы aggregate latency 456,7 мс, max 686,2 мс. PG dump/restore с 10 точными fingerprints и целевой Attendance regression также выполнены на изолированном полном стенде; это не автоматические проверки каждого deployer push. Дополнительный 10×30 корректен, но секундная задержка не обеспечивается; [методика и результаты](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/docs/load-testing.md).
+Полный [run 49296412673](https://github.com/dwspurpleteam/plugins/actions/runs/49296412673) на source `3eca937` подтвердил functional/security/extensibility, SIGKILL recovery и AC-020 1×30: p95 верхней границы aggregate latency 601,5 мс, max 858,8 мс (до JPA авторинга: 456,7 / 686,2 мс). PG dump/restore с 10 fingerprints и Attendance regression относятся к прежнему JDBC runtime; для этого image они отдельно не повторялись. Дополнительный 10×30 для этого image не запускался; [методика и результаты](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/docs/load-testing.md). Feature pin обновлён, `enabled: false` сохранён; production deployment не выполнялся.
 
 Отдельного автоматического branch CI gate deployer для этой конфигурации нет: workflows публикации/установки запускаются существующими dispatch/manual механизмами. Проверка шаблонов на полном стенде не доказывает GitSail rollout на production host, его firewall или реальное provisioning чужой среды. Line/branch coverage к deployment configuration не измерялся; production и полная приёмка всех остальных компонентов не выполнялись.
