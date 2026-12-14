@@ -31,6 +31,8 @@ app:
     pion_level: warn
 
 compose:
+  x-gitsail:
+    enabled: false
   services:
     openvidu:
       image: ghcr.io/dwspurpleteam/openvidu:f08b8d3a05826af75d5ce2182127d41b62a0baaa
