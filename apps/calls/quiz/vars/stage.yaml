@@ -1,0 +1,4 @@
+# Stage requires separate network subnets, aliases, DB credentials and SDK routing before enabling.
+compose:
+  x-gitsail:
+    enabled: false

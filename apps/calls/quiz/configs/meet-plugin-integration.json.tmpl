@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "plugins": [{
+    "pluginId": "quiz",
+    "launchEnabled": true,
+    "apiBaseUrl": "https://calls.vareonix.cc/apps/plugin-quiz/api/v1",
+    "serviceKeyFile": "/run/plugin-secrets/quiz-service-key",
+    "allowedSources": ["172.30.43.2"],
+    "scopes": ["grant.verify", "call.roster.read", "call.lifecycle.read"]
+  }]
+}

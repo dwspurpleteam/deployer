@@ -82,3 +82,7 @@ flowchart LR
 Приложение [`apps/calls/attendance`](apps/calls/attendance) собирает backend и frontend из закреплённого коммита репозитория `plugins`. GitSail разворачивает prod из `main`; stage для посещаемости отключён через `compose.x-gitsail.enabled: false`. Сборка из исходников сохранена, поскольку CI плагина пока не публикует образ в GHCR.
 
 Адрес: `https://calls.vareonix.cc/apps/plugin-attendance/?callId=RM_…`. Пути `/apps/plugin-<name>/` предназначены для интерфейсов плагинов; `/plugins` остаётся каталогом реестра. Cookie окружения выбирает prod или stage; backend каждого окружения подписывается на свой streamapi через внутренний nginx. Проверки, обновление версии и откат описаны в [инструкции](docs/attendance-deployment.md).
+
+## Плагин викторин
+
+[Развёртывание Quiz](docs/quiz-deployment.md): закреплённые образы, PostgreSQL и секреты, private TLS/source ACL, generic integration config Meet, public routing и выполненные проверки. Приложение и public route выключены по умолчанию; production deployment не выполнялся.
