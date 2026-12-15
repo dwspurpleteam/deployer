@@ -2,19 +2,13 @@
 
 Deployer содержит GitSail app и конфигурацию безопасного запуска Quiz в существующей платформе. Приложение и public route **выключены по умолчанию**; stage также выключен до подготовки отдельных секретов/сертификатов. Production deployment не выполнялся. Этот документ описывает действующую конфигурацию, а не разрешение включить production.
 
-Функции/архитектура Quiz: [plugins](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/README.md); generic service authentication и secure context: [Meet](https://github.com/dwspurpleteam/openvidu-meet/blob/feature/42/quiz-host-backend/docs/plugin-integration.md). Здесь описывается только инфраструктурная ответственность.
+Функции/архитектура Quiz: [plugins](https://github.com/dwspurpleteam/plugins/blob/HEAD/plugin-quiz/README.md); generic service authentication и secure context: [Meet](https://github.com/dwspurpleteam/openvidu-meet/blob/HEAD/docs/plugin-integration.md). Здесь описывается только инфраструктурная ответственность.
 
-## Состав и закреплённые артефакты
+## Состав
 
 Конфигурация находится в [apps/calls/quiz](../apps/calls/quiz): одна реплика Quiz, control TLS sidecar и private Meet TLS proxy; PostgreSQL использует отдельную DB/roles. Existing shared network сохраняется, private `/29` сети добавляются overlays для отдельно reconciled Manager и Meet. Автоматически установить эти overlays в другие GitSail apps конфигурация Quiz не может.
 
-| Артефакт | Закрепление |
-|---|---|
-| Quiz | `ghcr.io/dwspurpleteam/quiz:33393df9ff681fae8430ec4a8356b399cfe343c3`, digest `sha256:49257656d84eda0f2fe806c22281a11cba5934b73efe6b53f3de84e2d62cd669` |
-| Meet | source `3f918195cabedca9ed178c34b5d305edadae1784`, digest `sha256:e327632f8f7bb64a090ac0a0f435332b5e0c80c0e2c3b1e12b4178be6cbf21f2` |
-| Общий frontend SDK | build `27.1`, source `c05d5f44d7a03be8b3e7bfe707dcab94a580537e`, tarball SHA-256 `150affbd831c73328ac09fbecf295d0e26e2b47c283025e6318881d3551e3db9` |
-
-Проверенный опубликованный `application.jar`: SHA-256 `8d960ac2072af38bd641b08969af253dc017590182a3fe732c7927ca0ffb34f3`. Весь persistence layer использует Spring Data JPA/Hibernate, JPQL и DTO projections; PostgreSQL native queries находятся в repositories. Единственный прямой JDBC — singleton fence на выделенном соединении. Flyway V1–V5 не изменены, Hibernate работает с schema validation, OSIV отключён. Source/package/image refs зависимостей: [integration-pins.json](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/contracts/v1/integration-pins.json). Для secure v2 установить совместимые Meet и Quiz с одним SDK artifact; secure v1 не имеет потребителей, dual support не требуется. Legacy Attendance сохраняет свою версию SDK.
+Весь persistence layer использует Spring Data JPA/Hibernate, JPQL и DTO projections; PostgreSQL native queries находятся в repositories. Единственный прямой JDBC — singleton fence на выделенном соединении. Flyway V1–V5 не изменены, Hibernate работает с schema validation, OSIV отключён. Для secure v2 установить совместимые Meet и Quiz с одним SDK artifact; secure v1 не имеет потребителей, dual support не требуется. Legacy Attendance сохраняет свою версию SDK.
 
 ## Provisioning
 
@@ -39,11 +33,11 @@ Public `/apps/plugin-quiz/` направляется только на порт 
 
 Meet загружает точный зарегистрированный frontend HTML без redirects и устанавливает document proof в sandboxed srcdoc. Registered HTML/scripts доверены поставке. Same-origin entry не требует cross-origin CORS; при другой topology entry разрешает trusted Meet origin, opaque assets/API — `Origin:null` без cookies. Это не заменяет grant verification. Не ослаблять CA/hostname validation, sandbox или source ACL ради загрузки UI.
 
-Перед включением на отдельной разрешённой среде зарегистрировать [manifest 1.1](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/manifests/plugin-quiz-0.1.0-manifest-1.1.json) и разрешить ровно объявленные семь StreamAPI event types. Проверить actual StreamAPI target, CA/hostname, совместимые Meet frontend/backend и SDK. Затем отдельно включаются app и `nginx.app.quiz.enabled`; конфигурация не включает их автоматически.
+Перед включением на отдельной разрешённой среде зарегистрировать [manifest 1.1](https://github.com/dwspurpleteam/plugins/blob/HEAD/plugin-quiz/manifests/plugin-quiz-1.0.0-manifest-1.1.json) и разрешить ровно объявленные семь StreamAPI event types. Проверить actual StreamAPI target, CA/hostname, совместимые Meet frontend/backend и SDK. Затем отдельно включаются app и `nginx.app.quiz.enabled`; конфигурация не включает их автоматически.
 
 ## Обновление и восстановление
 
-При замене Quiz сначала остановить старую реплику; после старта новой пересоздать control sidecar с актуальным network namespace, сохранить mounts полного nginx.conf и `/run/tls`. Reload upstream proxies и проверить Manager activate/deactivate, а не только public health. При откате выключить public route, остановить Quiz/private proxies, сохранить PostgreSQL и encryption keys. Backup/restore, key rotation, readiness/fence, retention и метрики: [operations.md](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/docs/operations.md).
+При замене Quiz сначала остановить старую реплику; после старта новой пересоздать control sidecar с актуальным network namespace, сохранить mounts полного nginx.conf и `/run/tls`. Reload upstream proxies и проверить Manager activate/deactivate, а не только public health. При откате выключить public route, остановить Quiz/private proxies, сохранить PostgreSQL и encryption keys. Backup/restore, key rotation, readiness/fence, retention и метрики: [operations.md](https://github.com/dwspurpleteam/plugins/blob/HEAD/plugin-quiz/docs/operations.md).
 
 Нельзя очищать общие Redis/Mongo collections, counters существующих звонков, Attendance или другие пользовательские данные. Restore Quiz в другую DB требует остановить старый ingress: fences разных DB не предотвращают split-brain. Templates не удаляются run retention.
 
@@ -51,8 +45,8 @@ Meet загружает точный зарегистрированный fronte
 
 Изменённая инфраструктура проверяется существующими harness scripts в Plugins. `scripts/network-smoke.py --deployer <checkout> --image <image> --manager-app` использует реальные packaged Quiz, PostgreSQL, TLS/source ACL/public deny и Manager; Meet/Registry/StreamAPI peers в этом smoke — fixtures. Подготовка `networkFixtureJar bootJar` и image описана в scripts/Gradle.
 
-Полный `scripts/platform-smoke.py` использует реальные Meet, Manager, Registry, Redis, MongoDB, LiveKit, StreamAPI, Quiz, PostgreSQL и TLS proxies. Он проверяет фактические конфигурации listeners, private/public deny, direct/shared ingress isolation, SDK/context, role revocation, lifecycle и второго pluginId на том же origin. Команды, prerequisites, source pins и разграничение fixtures: [testing.md](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/docs/testing.md).
+Полный `scripts/platform-smoke.py` использует реальные Meet, Manager, Registry, Redis, MongoDB, LiveKit, StreamAPI, Quiz, PostgreSQL и TLS proxies. Он проверяет фактические конфигурации listeners, private/public deny, direct/shared ingress isolation, SDK/context, role revocation, lifecycle и второго pluginId на том же origin. Команды, prerequisites, source pins и разграничение fixtures: [testing.md](https://github.com/dwspurpleteam/plugins/blob/HEAD/plugin-quiz/docs/testing.md).
 
-Полный [run 49325970528](https://github.com/dwspurpleteam/plugins/actions/runs/49325970528) на source `33393df` подтвердил functional/security/extensibility, SIGKILL recovery и AC-020 1×30: p95 верхней границы aggregate latency 430,2 мс, max 606,5 мс (JDBC baseline: 456,7 / 686,2 мс). PG dump/restore с 10 fingerprints и Attendance regression относятся к прежнему JDBC runtime; для этого image они отдельно не повторялись. Дополнительный 10×30 для этого image не запускался; [методика и результаты](https://github.com/dwspurpleteam/plugins/blob/feature/42/plugin-quiz-backend/plugin-quiz/docs/load-testing.md). Feature pin обновлён, `enabled: false` сохранён; production deployment не выполнялся.
+На изолированном стенде проверены функциональность, безопасность, расширяемость, восстановление после SIGKILL и профиль 1×30. Проверки PostgreSQL backup/restore и Attendance относятся к прежней реализации на JDBC. Production deployment не выполнялся.
 
-Отдельного автоматического branch CI gate deployer для этой конфигурации нет: workflows публикации/установки запускаются существующими dispatch/manual механизмами. Проверка шаблонов на полном стенде не доказывает GitSail rollout на production host, его firewall или реальное provisioning чужой среды. Line/branch coverage к deployment configuration не измерялся; production и полная приёмка всех остальных компонентов не выполнялись.
+Отдельного автоматического CI gate deployer для этой конфигурации нет: workflows публикации/установки запускаются существующими dispatch/manual механизмами. Проверка шаблонов на полном стенде не доказывает GitSail rollout на production host, его firewall или реальное provisioning чужой среды. Покрытие строк и условий к deployment configuration не измерялся; production и полная приёмка всех остальных компонентов не выполнялись.
