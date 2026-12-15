@@ -8,7 +8,7 @@ app:
 compose:
   services:
     pluginregistry:
-      image: ghcr.io/dwspurpleteam/pluginregistry:e70178151379e010d970d21a882c207998bdad10
+      image: ghcr.io/dwspurpleteam/pluginregistry:e50c6d920d3530f8ff24e702a7ad844a5fe96ef7
       env_file:
       - ./configs/service.env
       mem_limit: 512m
