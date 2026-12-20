@@ -1,7 +1,7 @@
 # Merge into generated Meet Compose with the scoped credential and ONLY the service proxy TCP peer.
 services:
   meet:
-    image: ghcr.io/dwspurpleteam/meet:3f918195cabedca9ed178c34b5d305edadae1784
+    image: ghcr.io/dwspurpleteam/meet:a9b72cdbf8a41130c2923fd0e421f280bf7cd513
     environment:
       MEET_PLUGIN_MANAGER_URL: http://pluginmanager:8080
       MEET_PLUGIN_ACTIVATION_MOCK: 'false'

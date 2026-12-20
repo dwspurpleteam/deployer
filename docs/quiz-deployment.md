@@ -25,7 +25,9 @@ Quiz работает read-only, с tmpfs, no-new-privileges и сброшенн
 
 Отрендерить [meet-plugin-integration.json.tmpl](../apps/calls/quiz/configs/meet-plugin-integration.json.tmpl) в `/srv/dwspurpleteam/quiz/prod/config/meet-plugin-integration.json`, смонтировать read-only через `MEET_PLUGIN_INTEGRATION_CONFIG_FILE`. Service key в Meet — `/run/plugin-secrets/quiz-service-key`, содержимое совпадает с отдельным Quiz credential, а не с admin key.
 
-Запись Quiz содержит только `pluginId`, `launchEnabled`, доверенный `apiBaseUrl`, `serviceKeyFile`, точные `allowedSources` и scopes `grant.verify`, `call.roster.read`, `call.lifecycle.read`. Это не копия manifest/Registry catalog. API base — canonical HTTPS на origin зарегистрированного frontend; version/registry/frontend URL определяются существующими Manager/Registry. При остановке новых запусков lifecycle credential сохраняется до подтверждённого конца собственных звонков.
+В настройках доступа Meet сохраняются только pluginId для привязки ключа, serviceKeyFile, allowedSources и права grant.verify, call.roster.read, call.lifecycle.read. Перед обновлением удалите launchEnabled и apiBaseUrl из прежнего JSON. Meet проверяет активную регистрацию и вычисляет адрес API из frontend.url-web выбранной версии Registry. Для Quiz адрес страницы должен заканчиваться на /apps/plugin-quiz/, а QUIZ_PUBLIC_API_BASE_URL совпадать с вычисленным адресом /apps/plugin-quiz/api/v1.
+
+Обновляйте Meet, Quiz и Attendance согласованно до включения маршрута. Все три сборки должны содержать Frontend SDK 0.2.0 с MessageChannel v2. Откат также выполняйте совместно с соответствующей версией JSON. Старый Attendance не получает параметры через v2.
 
 Private proxy передаёт `Authorization` на `/meet/internal-api/v1/plugin-services/activations/{id}/...`. Public NGINX запрещает весь service namespace, а также retired specialized namespace; deny действует и при выключенном Quiz UI. Roster требует собственную ACTIVE activation, lifecycle допускает собственную STOPPED после route cleanup. Caller не выбирает произвольный callId.
 
