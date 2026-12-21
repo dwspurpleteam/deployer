@@ -6,9 +6,11 @@ app:
 compose:
   services:
     attendance:
-      image: ghcr.io/dwspurpleteam/attendance:4cf4f8f263c75dc812815afbca4e36a950ba5ca5
+      image: ghcr.io/dwspurpleteam/attendance:8c6a86c7decece64778d5187e125b12b69b4e1b8
       env_file:
       - ./configs/service.env
+      volumes:
+      - /srv/dwspurpleteam/data/attendance/prod:/app/data/attendance
       mem_limit: 384m
       stop_grace_period: 30s
       deploy:

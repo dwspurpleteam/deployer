@@ -40,6 +40,15 @@ users_accounts:
     sudo: true
     sudo_nopasswd: true
 
+  - name: smuzlmaker
+    fullname: Matvey Tomilov
+    groups:
+      - docker
+    ssh_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHZ5CA4FHsgVWDCgohUTuGsw6iIoN2gwcVVZMPUA7+zf tommathilfiger@gmail.com
+    sudo: true
+    sudo_nopasswd: true
+
 users_groups:
   - name: docker
 
