@@ -85,4 +85,4 @@ flowchart LR
 
 ## Плагин викторин
 
-[Развёртывание Quiz](docs/quiz-deployment.md): закреплённые образы, PostgreSQL и секреты, private TLS/source ACL, generic integration config Meet, public routing и выполненные проверки. Приложение и public route выключены по умолчанию; production deployment не выполнялся.
+[Как развернуть Quiz](docs/quiz-deployment.md). По умолчанию плагин и его публичный маршрут выключены в обоих окружениях
