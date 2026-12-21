@@ -6,11 +6,7 @@
 
 Подготовьте сертификат с именем `postgres` и закройте доступ к ключу для всех, кроме владельца процесса PostgreSQL (права `0600`). В [PostgreSQL](../apps/storage/postgresql/vars/base.yaml) подключите каталог с сертификатом и ключом в `/run/quiz-pg-tls:ro`. Добавьте параметры запуска `-c ssl=on -c ssl_cert_file=/run/quiz-pg-tls/server.crt -c ssl_key_file=/run/quiz-pg-tls/server.key`. Проверьте подключения остальных приложений после перезапуска
 
-Передайте пароли ролей `quiz_app` и `quiz_migrator` через `QUIZ_APP_DB_PASSWORD` и `QUIZ_MIGRATION_DB_PASSWORD`. Запустите скрипт с правами администратора из корня репозитория
-
-```sh
-psql -X -d postgres -f apps/calls/quiz/provisioning/create-database.sql
-```
+Создайте базу `plugin_quiz` с владельцем `quiz_migrator`. Запретите доступ к базе и схеме `public` для роли `PUBLIC`. Роли `quiz_app` нужны `CONNECT` на базу, `USAGE` на схему и `SELECT, INSERT, UPDATE, DELETE` на таблицы. Задайте те же права для будущих таблиц через `ALTER DEFAULT PRIVILEGES FOR ROLE quiz_migrator`
 
 ## Файлы на сервере
 
@@ -33,14 +29,12 @@ psql -X -d postgres -f apps/calls/quiz/provisioning/create-database.sql
 
 ## Подключение к платформе
 
-Проверьте, что подсети `172.30.42.0/29` и `172.30.43.0/29` свободны. Включите `compose.x-gitsail.enabled` в настройках Quiz. Дождитесь создания сетей и проверьте состояние контейнеров. Публичный маршрут пока оставьте выключенным
+Включите `compose.x-gitsail.enabled` у Quiz. Дождитесь создания сетей. При подключении сервисов сохраните `default: {}` и добавьте вторую сеть с `external: true`. Адреса назначает Docker
 
-При явном указании сетей сохраните `default: {}` у обоих сервисов. Добавьте вторую сеть как внешнюю (`external: true`). Не переносите адреса и секреты prod в stage
+* Подключите [Manager](../apps/calls/pluginmanager/vars/base.yaml) к `calls-quiz-control`. Только Manager и Quiz должны быть в этой сети. Внутренний nginx слушает адрес Quiz в этой сети и передает команды на локальный порт 8082
+* Подключите [Meet](../apps/calls/meet/vars/base.yaml) к `calls-quiz-host` с именем `meet`. Эта сеть предназначена только для Quiz, его прокси и Meet
 
-| Сервис | Внешняя сеть | Адрес сервиса | Адрес прокси |
-| --- | --- | --- | --- |
-| [Manager](../apps/calls/pluginmanager/vars/base.yaml) | `calls-quiz-control` | `172.30.42.2` | `172.30.42.3` |
-| [Meet](../apps/calls/meet/vars/base.yaml) | `calls-quiz-host` | `172.30.43.4` | `172.30.43.2` |
+Не подключайте внешние плагины к этим сетям. Не переносите настройки prod в stage
 
 Подключите `truststore.p12` к Manager только для чтения. В `app.env.JAVA_TOOL_OPTIONS` добавьте `-Djavax.net.ssl.trustStore=/run/quiz-trust/truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit`, указав путь к файлу внутри контейнера
 
@@ -52,13 +46,13 @@ psql -X -d postgres -f apps/calls/quiz/provisioning/create-database.sql
   "plugins": [{
     "pluginId": "quiz",
     "serviceKeyFile": "/run/plugin-secrets/quiz-service-key",
-    "allowedSources": ["172.30.43.2"],
+    "allowedSources": ["docker:quiz-meet-tls"],
     "scopes": ["grant.verify", "call.roster.read", "call.lifecycle.read"]
   }]
 }
 ```
 
-Проверьте поддержку frontend SDK 0.2.0 и MessageChannel v2 в Quiz, [Meet](https://github.com/dwspurpleteam/openvidu-meet/commit/a9b72cdbf8a41130c2923fd0e421f280bf7cd513) и Attendance, а также доставку команд из [Manager](https://github.com/dwspurpleteam/plugin-manager-service/commit/612e028c43dcb23dad85f1f470306d19565dd0b9). Зарегистрируйте [манифест Quiz](https://github.com/dwspurpleteam/plugins/blob/c194bdd7a835ed8df59d5bee335e3a01afaa1230/plugin-quiz/manifests/plugin-quiz-1.0.0-manifest-1.1.json) и разрешите семь указанных в нем событий StreamAPI. Включите `app.quiz.enabled` в [настройках nginx](../apps/calls/nginx/vars/base.yaml)
+Проверьте поддержку frontend SDK 0.2.0 и MessageChannel v2 в Quiz, [Meet](https://github.com/dwspurpleteam/openvidu-meet/commit/2f67481614b807551508cb596e8146332f9115ea) и Attendance, а также доставку команд из [Manager](https://github.com/dwspurpleteam/plugin-manager-service/commit/612e028c43dcb23dad85f1f470306d19565dd0b9). Зарегистрируйте [манифест Quiz](https://github.com/dwspurpleteam/plugins/blob/c194bdd7a835ed8df59d5bee335e3a01afaa1230/plugin-quiz/manifests/plugin-quiz-1.0.0-manifest-1.1.json) и разрешите семь указанных в нем событий StreamAPI. Включите `app.quiz.enabled` в [настройках nginx](../apps/calls/nginx/vars/base.yaml)
 
 ## Проверка и откат
 
