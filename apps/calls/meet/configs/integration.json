@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "plugins": [{
+    "pluginId": "quiz",
+    "serviceKeyFile": "/run/plugin-secrets/quiz-service-key",
+    "allowedSources": ["docker:quiz"],
+    "scopes": ["grant.verify", "call.roster.read", "call.lifecycle.read"]
+  }]
+}
