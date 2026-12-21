@@ -24,7 +24,7 @@ compose:
       image: ghcr.io/dwspurpleteam/quiz:c194bdd7a835ed8df59d5bee335e3a01afaa1230
       env_file: [./configs/service.env]
       read_only: true
-      tmpfs: [/tmp:size=128m,mode=1777]
+      tmpfs: ["/tmp:size=128m,mode=1777"]
       cap_drop: [ALL]
       security_opt: [no-new-privileges:true]
       mem_limit: 1g
@@ -34,7 +34,7 @@ compose:
       volumes:
         - /srv/dwspurpleteam/quiz/prod/secrets:/run/secrets:ro
       networks:
-        shared: {}
+        default: {}
         quiz_control:
           ipv4_address: 172.30.42.3
           aliases: [quiz-control.vareonix.cc]
@@ -46,32 +46,31 @@ compose:
       network_mode: service:quiz
       depends_on: [quiz]
       read_only: true
-      tmpfs: [/tmp:size=16m,mode=1777]
+      tmpfs: ["/tmp:size=16m,mode=1777"]
       cap_drop: [ALL]
       cap_add: [NET_BIND_SERVICE]
       security_opt: [no-new-privileges:true]
       volumes:
         - ./configs/control-tls.conf:/etc/nginx/nginx.conf:ro
-        - /srv/dwspurpleteam/quiz/prod/tls:/run/tls:ro
+        - /srv/dwspurpleteam/quiz/prod/tls/control.crt:/run/tls/control.crt:ro
+        - /srv/dwspurpleteam/quiz/prod/tls/control.key:/run/tls/control.key:ro
     quiz-meet-tls:
       image: nginx:1.28.2-alpine
       user: '101:101'
       read_only: true
-      tmpfs: [/tmp:size=16m,mode=1777]
+      tmpfs: ["/tmp:size=16m,mode=1777"]
       cap_drop: [ALL]
       cap_add: [NET_BIND_SERVICE]
       security_opt: [no-new-privileges:true]
       volumes:
         - ./configs/meet-service-tls.conf:/etc/nginx/nginx.conf:ro
-        - /srv/dwspurpleteam/quiz/prod/tls:/run/tls:ro
+        - /srv/dwspurpleteam/quiz/prod/tls/meet-service.crt:/run/tls/meet-service.crt:ro
+        - /srv/dwspurpleteam/quiz/prod/tls/meet-service.key:/run/tls/meet-service.key:ro
       networks:
         quiz_host:
           ipv4_address: 172.30.43.2
           aliases: [quiz-meet-service.vareonix.cc]
   networks:
-    shared:
-      external: true
-      name: ${QUIZ_SHARED_NETWORK:?Set the existing GitSail shared network name}
     quiz_control:
       name: calls-quiz-control
       internal: true

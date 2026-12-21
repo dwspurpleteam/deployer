@@ -10,13 +10,10 @@ services:
       - /srv/dwspurpleteam/quiz/prod/config/meet-plugin-integration.json:/run/plugin-config/integration.json:ro
       - /srv/dwspurpleteam/quiz/prod/secrets/meet-service-key:/run/plugin-secrets/quiz-service-key:ro
     networks:
-      shared: {}
+      default: {}
       quiz_host:
         ipv4_address: 172.30.43.4
 networks:
-  shared:
-    external: true
-    name: ${QUIZ_SHARED_NETWORK:?Set the existing GitSail shared network name}
   quiz_host:
     external: true
     name: calls-quiz-host

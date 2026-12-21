@@ -76,10 +76,16 @@ server {
   }
 
 {{ if .Vars.app.quiz.enabled }}
-  location = /apps/plugin-quiz { return 308 /apps/plugin-quiz/$is_args$args; }
+  location = /apps/plugin-quiz {
+    access_log /var/log/nginx/access.log quiz_safe;
+    return 308 /apps/plugin-quiz/$is_args$args;
+  }
+
   location ^~ /apps/plugin-quiz/ {
     access_log /var/log/nginx/access.log quiz_safe;
-    client_max_body_size 16m;
+    # Tell the outer ingress to stream events as they arrive.
+    add_header X-Accel-Buffering no always;
+    add_header X-GitSail-Environment "{{ .Env }}" always;
     proxy_pass http://quiz_http/;
     proxy_set_header Host $http_host;
     proxy_set_header Authorization $http_authorization;

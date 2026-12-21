@@ -8,13 +8,10 @@ services:
     volumes:
       - /srv/dwspurpleteam/quiz/prod/secrets/truststore.p12:/run/quiz-trust/truststore.p12:ro
     networks:
-      shared: {}
+      default: {}
       quiz_control:
         ipv4_address: 172.30.42.2
 networks:
-  shared:
-    external: true
-    name: ${QUIZ_SHARED_NETWORK:?Set the existing GitSail shared network name}
   quiz_control:
     external: true
     name: calls-quiz-control
