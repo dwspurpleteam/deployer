@@ -1,6 +1,11 @@
 name: metal
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - metal/**
+      - .github/workflows/metal.yml
   workflow_dispatch:
 
 permissions:
