@@ -8,18 +8,18 @@ Quiz подключается к `postgres:5432` в общей сети Docker �
 
 Создайте базу `plugin_quiz` с владельцем `quiz_migrator`. Запретите доступ к базе и схеме `public` для роли `PUBLIC`. Роли `quiz_app` нужны `CONNECT` на базу, `USAGE` на схему и `SELECT, INSERT, UPDATE, DELETE` на таблицы. Задайте те же права для будущих таблиц через `ALTER DEFAULT PRIVILEGES FOR ROLE quiz_migrator`
 
-До запуска Quiz выполните `flyway migrate` от имени `quiz_migrator` с [миграциями из версии образа](https://github.com/dwspurpleteam/plugins/tree/c282e53fe1e80ba32067b412dc5a599ad98524d0/plugin-quiz/backend/src/main/resources/db/migration). Используйте адрес из `QUIZ_DB_URL`. Затем выполните `flyway validate` с теми же настройками
+До запуска Quiz выполните `flyway migrate` от имени `quiz_migrator` с [миграциями из версии образа](https://github.com/dwspurpleteam/plugins/tree/8f40e0b18050609941b17b8bf3912be3853e30f7/plugin-quiz/backend/src/main/resources/db/migration). Используйте адрес из `QUIZ_DB_URL`. Затем выполните `flyway validate` с теми же настройками
 
 ## Секреты
 
-[GitSail](https://github.com/dmironenko/gitsail/blob/master/docs/ru/recipes/secrets.md) расшифровывает значения `ENC[...]` на сервере. Quiz читает файлы из `/run/secrets`. В Meet подключен только ключ этого плагина
+[GitSail](https://github.com/dmironenko/gitsail/blob/master/docs/ru/recipes/secrets.md) расшифровывает значения `ENC[...]` на сервере. Для Quiz он создает один файл `configs/service.env`. Пользователи с доступом к `docker inspect` могут прочитать переменные контейнера. В Meet подключен только ключ этого плагина
 
 | Поле Quiz | Назначение |
 | --- | --- |
-| `db_password` | Пароль роли `quiz_app` |
-| `migration_password` | Пароль роли `quiz_migrator` |
-| `meet_service_key` | Ключ из 32 случайных байтов в base64url без заполнения. При замене обновите также `quiz_service_key` в Meet |
-| `encryption_key` | Ключ шифрования из 32 случайных байтов в base64. Сохраните его для восстановления данных |
+| `QUIZ_DB_PASSWORD` | Пароль роли `quiz_app` |
+| `QUIZ_MIGRATION_PASSWORD` | Пароль роли `quiz_migrator` |
+| `QUIZ_MEET_SERVICE_KEY` | Ключ из 32 случайных байтов в base64url без заполнения. При замене обновите также `quiz_service_key` в Meet |
+| `QUIZ_ENCRYPTION_KEY` | Ключ шифрования из 32 случайных байтов в base64. Сохраните его для восстановления данных |
 
 Quiz обращается к [Meet](../apps/calls/meet/vars/base.yaml) по адресу `http://meet:6080/meet` в общей сети GitSail. Meet проверяет адрес сервиса `quiz`, ключ и права плагина. Для любого другого адреса требуется HTTPS
 
@@ -29,7 +29,7 @@ Quiz обращается к [Meet](../apps/calls/meet/vars/base.yaml) по ад
 
 [Настройки доступа Meet](../apps/calls/meet/configs/integration.json) разрешают Quiz проверять права участника, читать список участников и состояние звонка. Meet принимает эти запросы только от сервиса `quiz` с его ключом
 
-Проверьте поддержку frontend SDK 0.2.0 и MessageChannel v2 в Quiz, [Meet](https://github.com/dwspurpleteam/openvidu-meet/commit/3da7bcc7f927858691b071f377bad806b2484d0d) и Attendance, а также доставку команд из [Manager](https://github.com/dwspurpleteam/plugin-manager-service/commit/612e028c43dcb23dad85f1f470306d19565dd0b9). Зарегистрируйте [манифест Quiz](https://github.com/dwspurpleteam/plugins/blob/c282e53fe1e80ba32067b412dc5a599ad98524d0/plugin-quiz/manifests/plugin-quiz-1.0.0-manifest-1.1.json) и разрешите семь указанных в нем событий StreamAPI.
+Проверьте поддержку frontend SDK 0.2.0 и MessageChannel v2 в Quiz, [Meet](https://github.com/dwspurpleteam/openvidu-meet/commit/3da7bcc7f927858691b071f377bad806b2484d0d) и Attendance, а также доставку команд из [Manager](https://github.com/dwspurpleteam/plugin-manager-service/commit/612e028c43dcb23dad85f1f470306d19565dd0b9). Зарегистрируйте [манифест Quiz](https://github.com/dwspurpleteam/plugins/blob/8f40e0b18050609941b17b8bf3912be3853e30f7/plugin-quiz/manifests/plugin-quiz-1.0.0-manifest-1.1.json) и разрешите семь указанных в нем событий StreamAPI.
 
 ## Проверка и откат
 
@@ -37,4 +37,4 @@ Quiz обращается к [Meet](../apps/calls/meet/vars/base.yaml) по ад
 
 Для отключения задайте `app.quiz.enabled: false` в nginx звонков, `app.quiz_control: false` в ingress и `compose.x-gitsail.enabled: false` в Quiz. Сохраните базу и ключи
 
-[Проверки на стенде](https://github.com/dwspurpleteam/plugins/blob/c282e53fe1e80ba32067b412dc5a599ad98524d0/plugin-quiz/docs/testing.md) · [Резервные копии и восстановление](https://github.com/dwspurpleteam/plugins/blob/c282e53fe1e80ba32067b412dc5a599ad98524d0/plugin-quiz/docs/operations.md)
+[Проверки на стенде](https://github.com/dwspurpleteam/plugins/blob/8f40e0b18050609941b17b8bf3912be3853e30f7/plugin-quiz/docs/testing.md) · [Резервные копии и восстановление](https://github.com/dwspurpleteam/plugins/blob/8f40e0b18050609941b17b8bf3912be3853e30f7/plugin-quiz/docs/operations.md)
