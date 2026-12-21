@@ -45,6 +45,21 @@ server {
 
   location = /healthz { return 200 'ok\n'; }
 
+{{ if get .Vars.app "quiz_control" }}
+  location = /apps/plugin-quiz/control {
+    if ($environment_backend != env_prod) { return 404; }
+    if ($args != "") { return 404; }
+
+    set $quiz_backend quiz:8082;
+    proxy_pass http://$quiz_backend/control;
+    proxy_pass_request_headers off;
+    proxy_set_header X-Control-Source $remote_addr;
+    proxy_set_header Content-Type application/json;
+    proxy_connect_timeout 1s;
+    proxy_read_timeout 5s;
+  }
+{{ end }}
+
   location / {
     if ($environment_backend = "") { return 503; }
 

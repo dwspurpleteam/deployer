@@ -1,4 +1,12 @@
 app:
+  integration:
+    schemaVersion: 1
+    plugins:
+      - pluginId: quiz
+        serviceKey: ENC[YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBZYzUxb3VreVBzejc2bDhaSXdhc3M0ME5DWEltY1l2L044elFCT0pUYmd3Cng2MkphTzVDZFZmaW10OUdUZ0tOMWJrSzZqTzZVT3JTRy81MEpzMUx2V0EKLS0tIFcyMDVsa0gzNDhLY09McjFnMTdRTzRURkZDVmVTTGpUcmhrQ1NGT0dnZE0KYjUmS3ruzeloQOOOWsq6gUFnVYXmZ+49PDjlPjDYVfLP+tuHxZnBNy2B0FOyZuCgVVsA0IinD3MwbluQVv1THOZKBGRiYQsCCSY+]
+        allowedSources: ["docker:quiz"]
+        scopes: [grant.verify, call.roster.read, call.lifecycle.read]
+
   env:
     SERVER_PORT: '6080'
     MEET_NAME_ID: openviduMeet-MVP
@@ -32,13 +40,16 @@ app:
     MEET_S3_WITH_PATH_STYLE_ACCESS: 'true'
     MEET_PLUGINS: '[{"id":"attendance","title":"Посещаемость","url":"https://decisively-relaxed-firebrat.cloudpub.ru/"}]'
     MEET_PLUGIN_MANAGER_URL: http://pluginmanager:8080
+    MEET_PLUGIN_INTEGRATION_CONFIG_FILE: /run/plugin-config/integration.json
 
 compose:
   services:
     meet:
-      image: ghcr.io/dwspurpleteam/meet:bd8ec280bca5ba5057fad1d8ec77a347a783e7f2
+      image: ghcr.io/dwspurpleteam/meet:afa0611496aca973bb21e18a185618e50da8d4c6
       env_file:
       - ./configs/service.env
+      volumes:
+      - ./configs/integration.json:/run/plugin-config/integration.json:ro
       mem_limit: 384m
       healthcheck:
         test: 'node -e "fetch(''http://localhost:6080/meet/'').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"'

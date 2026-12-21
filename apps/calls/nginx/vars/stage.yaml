@@ -1,4 +1,6 @@
 app:
+  quiz:
+    enabled: false
   upstreams:
     meet: meet-stage:6080
     openvidu: openvidu-stage:7880
