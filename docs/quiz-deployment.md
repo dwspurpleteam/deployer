@@ -51,7 +51,7 @@ Quiz обращается к [Meet](../apps/calls/meet/vars/base.yaml) по ад
 }
 ```
 
-Проверьте поддержку frontend SDK 0.2.0 и MessageChannel v2 в Quiz, [Meet](https://github.com/dwspurpleteam/openvidu-meet/commit/2f67481614b807551508cb596e8146332f9115ea) и Attendance, а также доставку команд из [Manager](https://github.com/dwspurpleteam/plugin-manager-service/commit/612e028c43dcb23dad85f1f470306d19565dd0b9). Зарегистрируйте [манифест Quiz](https://github.com/dwspurpleteam/plugins/blob/43aa2017fbacd36e12d64c1bd473e1de1f50f601/plugin-quiz/manifests/plugin-quiz-1.0.0-manifest-1.1.json) и разрешите семь указанных в нем событий StreamAPI. Включите `app.quiz.enabled` в [настройках nginx](../apps/calls/nginx/vars/base.yaml)
+Проверьте поддержку frontend SDK 0.2.0 и MessageChannel v2 в Quiz, [Meet](https://github.com/dwspurpleteam/openvidu-meet/commit/2f67481614b807551508cb596e8146332f9115ea) и Attendance, а также доставку команд из [Manager](https://github.com/dwspurpleteam/plugin-manager-service/commit/612e028c43dcb23dad85f1f470306d19565dd0b9). Зарегистрируйте [манифест Quiz](https://github.com/dwspurpleteam/plugins/blob/c282e53fe1e80ba32067b412dc5a599ad98524d0/plugin-quiz/manifests/plugin-quiz-1.0.0-manifest-1.1.json) и разрешите семь указанных в нем событий StreamAPI. Включите `app.quiz.enabled` в [настройках nginx](../apps/calls/nginx/vars/base.yaml)
 
 ## Проверка и откат
 
@@ -59,4 +59,4 @@ Quiz обращается к [Meet](../apps/calls/meet/vars/base.yaml) по ад
 
 Для отката сначала выключите оба маршрута, затем верните совместимые версии приложений и настройки Meet. Перед удалением сети управления отключите от нее ingress и Manager. Сохраните базу и ключи
 
-[Проверки на стенде](https://github.com/dwspurpleteam/plugins/blob/43aa2017fbacd36e12d64c1bd473e1de1f50f601/plugin-quiz/docs/testing.md) · [Резервные копии и восстановление](https://github.com/dwspurpleteam/plugins/blob/43aa2017fbacd36e12d64c1bd473e1de1f50f601/plugin-quiz/docs/operations.md)
+[Проверки на стенде](https://github.com/dwspurpleteam/plugins/blob/c282e53fe1e80ba32067b412dc5a599ad98524d0/plugin-quiz/docs/testing.md) · [Резервные копии и восстановление](https://github.com/dwspurpleteam/plugins/blob/c282e53fe1e80ba32067b412dc5a599ad98524d0/plugin-quiz/docs/operations.md)
