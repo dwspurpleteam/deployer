@@ -19,25 +19,23 @@
 | `postgres-ca.pem` | Корневой сертификат для проверки PostgreSQL в режиме `verify-full` |
 | `meet-service-key` | Отдельный ключ для Meet, 32 случайных байта в base64url без заполнения |
 | `encryption-primary` | Ключ шифрования, 32 случайных байта в base64 |
-| `truststore.p12` | Доверенные сертификаты для Meet и StreamAPI. Хранилище содержит только публичные сертификаты, пароль в настройках JVM равен `changeit` |
 
 Сохраните резервную копию ключей шифрования отдельно от базы. Старые ключи нужны, пока хранятся соответствующие резервные копии
 
-Сертификат для `calls.vareonix.cc` уже есть у общего ingress. Для закрытого API Meet положите `meet-service.crt` и `meet-service.key` в `/srv/dwspurpleteam/quiz/prod/tls`. Укажите `quiz-meet-service.vareonix.cc` в SAN. Ключ читает nginx (UID 101, права `0400`)
+Quiz обращается к [Meet](../apps/calls/meet/vars/base.yaml) по адресу `http://meet:6080/meet` в общей сети GitSail. Meet проверяет адрес сервиса `quiz`, ключ и права плагина. Для любого другого адреса требуется HTTPS
 
 ## Подключение к платформе
 
-Включите `compose.x-gitsail.enabled` у Quiz. Дождитесь создания сетей. При подключении сервисов сохраните `default: {}` и добавьте вторую сеть с `external: true`. Адреса назначает Docker
+Включите `compose.x-gitsail.enabled` у Quiz. Дождитесь создания сети управления. При подключении сервисов сохраните `default: {}` и добавьте вторую сеть с `external: true`. Адреса назначает Docker
 
 | Сервис | Внешняя сеть | aliases в этой сети |
 | --- | --- | --- |
 | [Manager](../apps/calls/pluginmanager/vars/base.yaml) | `calls-quiz-control` | `[quizmanager]` |
 | [Ingress](../apps/ingress/nginx/vars/base.yaml) | `calls-quiz-control` | `[quizgateway, calls.vareonix.cc]` |
-| [Meet](../apps/calls/meet/vars/base.yaml) | `calls-quiz-host` | `[meet]` |
 
 Включите `app.quiz_control` в ingress. Manager отправляет команды на `https://calls.vareonix.cc/apps/plugin-quiz/control`. В сети управления этот адрес ведет прямо на ingress. Он заменяет заголовки клиента и передает Quiz адрес отправителя. Quiz проверяет адрес ingress и адрес Manager. Обычный внешний POST должен вернуть 403
 
-Не подключайте другие плагины к этим сетям. В stage эти настройки не нужны
+Не подключайте другие плагины к сети управления. В stage эти настройки не нужны
 
 В Meet задайте `MEET_PLUGIN_MANAGER_URL=http://pluginmanager:8080`, `MEET_PLUGIN_ACTIVATION_MOCK=false` и `MEET_PLUGIN_INTEGRATION_CONFIG_FILE=/run/plugin-config/integration.json`. Подключите `meet-service-key` только для чтения по пути из примера. Добавьте запись Quiz в существующий массив `plugins` или создайте `configs/integration.json` и подключите его по пути из переменной
 
@@ -47,7 +45,7 @@
   "plugins": [{
     "pluginId": "quiz",
     "serviceKeyFile": "/run/plugin-secrets/quiz-service-key",
-    "allowedSources": ["docker:quiz-meet-tls"],
+    "allowedSources": ["docker:quiz"],
     "scopes": ["grant.verify", "call.roster.read", "call.lifecycle.read"]
   }]
 }
@@ -59,6 +57,6 @@
 
 Проверьте `/apps/plugin-quiz/actuator/health`, запуск и остановку викторины через Manager, получение результатов в звонке без задержки. Публичный запрос к `/meet/internal-api/v1/plugin-services/` должен вернуть 404. Проверьте также запуск плагина посещаемости
 
-Для отката сначала выключите оба маршрута, затем верните совместимые версии приложений и настройки Meet. Перед удалением сетей отключите от них ingress, Manager и Meet. Сохраните базу и ключи
+Для отката сначала выключите оба маршрута, затем верните совместимые версии приложений и настройки Meet. Перед удалением сети управления отключите от нее ingress и Manager. Сохраните базу и ключи
 
 [Проверки на стенде](https://github.com/dwspurpleteam/plugins/blob/43aa2017fbacd36e12d64c1bd473e1de1f50f601/plugin-quiz/docs/testing.md) · [Резервные копии и восстановление](https://github.com/dwspurpleteam/plugins/blob/43aa2017fbacd36e12d64c1bd473e1de1f50f601/plugin-quiz/docs/operations.md)

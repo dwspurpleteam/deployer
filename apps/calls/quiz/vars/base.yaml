@@ -7,7 +7,7 @@ app:
     QUIZ_MIGRATION_USER: quiz_migrator
 
     QUIZ_PUBLIC_API_BASE_URL: https://calls.vareonix.cc/apps/plugin-quiz/api/v1
-    QUIZ_MEET_BASE_URL: https://quiz-meet-service.vareonix.cc/meet
+    QUIZ_MEET_BASE_URL: http://meet:6080/meet
     QUIZ_MEET_SERVICE_KEY_FILE: /run/secrets/meet-service-key
     QUIZ_STREAM_API_TARGET: calls.vareonix.cc:443
     QUIZ_ENCRYPTION_KEY_FILE: /run/secrets/encryption-primary
@@ -16,8 +16,6 @@ app:
     QUIZ_CONTROL_BIND_ADDRESS: quizcontrol
     QUIZ_CONTROL_INGRESS: quizgateway
     QUIZ_CONTROL_MANAGER: quizmanager
-
-    JAVA_TOOL_OPTIONS: '-XX:MaxRAMPercentage=70.0 -XX:+ExitOnOutOfMemoryError -Djavax.net.ssl.trustStore=/run/secrets/truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit'
 
 compose:
   x-gitsail:
@@ -37,26 +35,8 @@ compose:
         default: {}
         quiz_control:
           aliases: [quizcontrol]
-        quiz_host: {}
-
-    quiz-meet-tls:
-      image: nginx:1.28.2-alpine
-      user: '101:101'
-
-      volumes:
-        - ./configs/meet-service-tls.conf:/etc/nginx/nginx.conf:ro
-        - /srv/dwspurpleteam/quiz/prod/tls/meet-service.crt:/run/tls/meet-service.crt:ro
-        - /srv/dwspurpleteam/quiz/prod/tls/meet-service.key:/run/tls/meet-service.key:ro
-
-      networks:
-        quiz_host:
-          aliases: [quiz-meet-service.vareonix.cc]
 
   networks:
     quiz_control:
       name: calls-quiz-control
-      internal: true
-
-    quiz_host:
-      name: calls-quiz-host
       internal: true
