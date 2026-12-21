@@ -18,7 +18,7 @@ Quiz подключается к `postgres:5432` в общей сети Docker �
 | --- | --- |
 | `QUIZ_DB_PASSWORD` | Пароль роли `quiz_app` |
 | `QUIZ_MIGRATION_PASSWORD` | Пароль роли `quiz_migrator` |
-| `QUIZ_MEET_SERVICE_KEY` | Ключ из 32 случайных байтов в base64url без заполнения. При замене обновите также `quiz_service_key` в Meet |
+| `QUIZ_MEET_SERVICE_KEY` | Ключ из 32 случайных байтов в base64url без заполнения. При замене обновите также `serviceKey` в записи Quiz в `app.integration.plugins` у Meet |
 | `QUIZ_ENCRYPTION_KEY` | Ключ шифрования из 32 случайных байтов в base64. Сохраните его для восстановления данных |
 
 Quiz обращается к [Meet](../apps/calls/meet/vars/base.yaml) по адресу `http://meet:6080/meet` в общей сети GitSail. Meet проверяет адрес сервиса `quiz`, ключ и права плагина. Для любого другого адреса требуется HTTPS
@@ -27,9 +27,11 @@ Quiz обращается к [Meet](../apps/calls/meet/vars/base.yaml) по ад
 
 Все сервисы используют общую сеть GitSail. Manager отправляет команды на `https://calls.vareonix.cc/apps/plugin-quiz/control`. Внутри Docker это имя ведет на [ingress](../apps/ingress/nginx/vars/base.yaml), поэтому nginx видит адрес `pluginmanager` и передает его в `quiz:8082`. Quiz проверяет адреса `ingress` и `pluginmanager`. Запросы от других контейнеров и внешних клиентов должны получить 403
 
-[Настройки доступа Meet](../apps/calls/meet/configs/integration.json) разрешают Quiz проверять права участника, читать список участников и состояние звонка. Meet принимает эти запросы только от сервиса `quiz` с его ключом
+[Настройки доступа Meet](../apps/calls/meet/vars/base.yaml) разрешают Quiz проверять права участника, читать список участников и состояние звонка. Meet принимает эти запросы только от сервиса `quiz` с его ключом
 
-Проверьте поддержку frontend SDK 0.2.0 и MessageChannel v2 в Quiz, [Meet](https://github.com/dwspurpleteam/openvidu-meet/commit/3da7bcc7f927858691b071f377bad806b2484d0d) и Attendance, а также доставку команд из [Manager](https://github.com/dwspurpleteam/plugin-manager-service/commit/612e028c43dcb23dad85f1f470306d19565dd0b9). Зарегистрируйте [манифест Quiz](https://github.com/dwspurpleteam/plugins/blob/8f40e0b18050609941b17b8bf3912be3853e30f7/plugin-quiz/manifests/plugin-quiz-1.0.0-manifest-1.1.json) и разрешите семь указанных в нем событий StreamAPI.
+Для нового плагина добавьте запись в `app.integration.plugins` в [base.yaml](../apps/calls/meet/vars/base.yaml). Укажите `pluginId`, зашифрованный `serviceKey`, разрешенные адреса `allowedSources` и права `scopes`. [Шаблон](../apps/calls/meet/configs/integration.json.tmpl) соберет общий файл для всех плагинов
+
+Проверьте поддержку frontend SDK 0.2.0 и MessageChannel v2 в Quiz, [Meet](https://github.com/dwspurpleteam/openvidu-meet/commit/afa0611496aca973bb21e18a185618e50da8d4c6) и Attendance, а также доставку команд из [Manager](https://github.com/dwspurpleteam/plugin-manager-service/commit/612e028c43dcb23dad85f1f470306d19565dd0b9). Зарегистрируйте [манифест Quiz](https://github.com/dwspurpleteam/plugins/blob/8f40e0b18050609941b17b8bf3912be3853e30f7/plugin-quiz/manifests/plugin-quiz-1.0.0-manifest-1.1.json) и разрешите семь указанных в нем событий StreamAPI.
 
 ## Проверка и откат
 
