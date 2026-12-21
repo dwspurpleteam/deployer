@@ -50,7 +50,7 @@ server {
     if ($environment_backend != env_prod) { return 404; }
     if ($args != "") { return 404; }
 
-    set $quiz_backend quizcontrol:8082;
+    set $quiz_backend quiz:8082;
     proxy_pass http://$quiz_backend/control;
     proxy_pass_request_headers off;
     proxy_set_header X-Control-Source $remote_addr;

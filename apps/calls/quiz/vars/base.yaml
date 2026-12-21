@@ -13,14 +13,11 @@ app:
     QUIZ_ENCRYPTION_KEY_FILE: /run/secrets/encryption-primary
 
     QUIZ_CONTROL_ENABLED: 'true'
-    QUIZ_CONTROL_BIND_ADDRESS: quizcontrol
-    QUIZ_CONTROL_INGRESS: quizgateway
-    QUIZ_CONTROL_MANAGER: quizmanager
+    QUIZ_CONTROL_BIND_ADDRESS: quiz
+    QUIZ_CONTROL_INGRESS: ingress
+    QUIZ_CONTROL_MANAGER: pluginmanager
 
 compose:
-  x-gitsail:
-    enabled: false
-
   services:
     quiz:
       image: ghcr.io/dwspurpleteam/quiz:c282e53fe1e80ba32067b412dc5a599ad98524d0
@@ -30,13 +27,3 @@ compose:
 
       volumes:
         - /srv/dwspurpleteam/quiz/prod/secrets:/run/secrets:ro
-
-      networks:
-        default: {}
-        quiz_control:
-          aliases: [quizcontrol]
-
-  networks:
-    quiz_control:
-      name: calls-quiz-control
-      internal: true
