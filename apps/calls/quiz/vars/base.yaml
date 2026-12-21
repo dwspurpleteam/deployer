@@ -1,4 +1,3 @@
-# Enable only after the required secrets, TLS, DB and Manager/Meet network overlays are provisioned.
 app:
   env:
     SPRING_CONFIG_IMPORT: configtree:/run/secrets/
@@ -11,8 +10,6 @@ app:
     QUIZ_STREAM_API_TARGET: calls.vareonix.cc:443
     QUIZ_ENCRYPTION_KEY_FILE: /run/secrets/encryption-primary
     QUIZ_CONTROL_ENABLED: 'true'
-    QUIZ_CONTROL_BIND_ADDRESS: 127.0.0.1
-    QUIZ_CONTROL_PORT: '8082'
     QUIZ_CONTROL_ALLOWED_SOURCES: 127.0.0.1
     JAVA_TOOL_OPTIONS: '-XX:MaxRAMPercentage=70.0 -XX:+ExitOnOutOfMemoryError -Djavax.net.ssl.trustStore=/run/secrets/truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit'
 
@@ -29,8 +26,6 @@ compose:
       security_opt: [no-new-privileges:true]
       mem_limit: 1g
       stop_grace_period: 30s
-      deploy:
-        replicas: 1
       volumes:
         - /srv/dwspurpleteam/quiz/prod/secrets:/run/secrets:ro
       networks:
@@ -44,7 +39,6 @@ compose:
       image: nginx:1.28.2-alpine
       user: '101:101'
       network_mode: service:quiz
-      depends_on: [quiz]
       read_only: true
       tmpfs: ["/tmp:size=16m,mode=1777"]
       cap_drop: [ALL]
