@@ -13,7 +13,9 @@ app:
     QUIZ_ENCRYPTION_KEY_FILE: /run/secrets/encryption-primary
 
     QUIZ_CONTROL_ENABLED: 'true'
-    QUIZ_CONTROL_ALLOWED_SOURCES: 127.0.0.1
+    QUIZ_CONTROL_BIND_ADDRESS: quizcontrol
+    QUIZ_CONTROL_INGRESS: quizgateway
+    QUIZ_CONTROL_MANAGER: quizmanager
 
     JAVA_TOOL_OPTIONS: '-XX:MaxRAMPercentage=70.0 -XX:+ExitOnOutOfMemoryError -Djavax.net.ssl.trustStore=/run/secrets/truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit'
 
@@ -34,18 +36,8 @@ compose:
       networks:
         default: {}
         quiz_control:
-          aliases: [quiz-control.vareonix.cc]
+          aliases: [quizcontrol]
         quiz_host: {}
-
-    quiz-control-tls:
-      image: nginx:1.28.2-alpine
-      user: '101:101'
-      network_mode: service:quiz
-
-      volumes:
-        - ./configs/control-tls.conf:/etc/nginx/nginx.conf:ro
-        - /srv/dwspurpleteam/quiz/prod/tls/control.crt:/run/tls/control.crt:ro
-        - /srv/dwspurpleteam/quiz/prod/tls/control.key:/run/tls/control.key:ro
 
     quiz-meet-tls:
       image: nginx:1.28.2-alpine
