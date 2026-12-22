@@ -1,3 +1,7 @@
+{{ if .Vars.app.jitsi_quiz.enabled -}}
+log_format jitsi_quiz_safe '$remote_addr "$request_method $uri" $status $request_time';
+{{ end -}}
+
 server {
   listen 80;
   server_name jitsi.calls.vareonix.cc;
@@ -13,6 +17,44 @@ server {
   ssl_certificate /etc/letsencrypt/live/jitsi/fullchain.pem;
   ssl_certificate_key /etc/letsencrypt/live/jitsi/privkey.pem;
 
+{{ if .Vars.app.jitsi_streamapi.enabled }}
+  http2_max_concurrent_streams {{ .Vars.app.streamapi.grpc.max_concurrent_streams }};
+
+{{ range .Vars.app.streamapi.grpc.routes }}
+  location = {{ . }} {
+    set $jitsi_streamapi {{ $.Vars.app.jitsi_streamapi.upstream }};
+    grpc_pass grpc://$jitsi_streamapi;
+    grpc_connect_timeout {{ $.Vars.app.streamapi.grpc.connect_timeout }};
+    grpc_read_timeout {{ $.Vars.app.streamapi.grpc.read_timeout }};
+    grpc_send_timeout {{ $.Vars.app.streamapi.grpc.send_timeout }};
+  }
+{{ end }}
+
+  location ^~ /streamapi/ { return 404; }
+  location = /webhooks/jitsi { return 404; }
+{{ end }}
+
+{{ if .Vars.app.jitsi_quiz.enabled }}
+  location ^~ /internal-api/v1/plugin-services/ { return 404; }
+  location = /apps/plugin-quiz/control { return 404; }
+
+  location = /apps/plugin-quiz { return 308 /apps/plugin-quiz/$is_args$args; }
+
+  location ^~ /apps/plugin-quiz/ {
+    access_log /var/log/nginx/access.log jitsi_quiz_safe;
+    set $jitsi_quiz {{ .Vars.app.jitsi_quiz.upstream }};
+    rewrite ^/apps/plugin-quiz(/.*)$ $1 break;
+    proxy_pass http://$jitsi_quiz;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header Connection '';
+    proxy_http_version 1.1;
+    proxy_buffering off;
+    proxy_read_timeout 60s;
+  }
+{{ end }}
+
   location / {
     set $jitsi_backend jitsiweb:8000;
     proxy_pass http://$jitsi_backend;
@@ -25,3 +67,37 @@ server {
     proxy_read_timeout 3600s;
   }
 }
+
+{{ if .Vars.app.jitsi_quiz.enabled }}
+server {
+  # This port is reachable only inside the Docker network.
+  listen 4443 ssl;
+  server_name jitsi.calls.vareonix.cc;
+  ssl_certificate /etc/letsencrypt/live/jitsi/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/jitsi/privkey.pem;
+  access_log /var/log/nginx/access.log jitsi_quiz_safe;
+  client_max_body_size {{ .Vars.app.max_body_size }};
+
+  location = /apps/plugin-quiz/control {
+    if ($args != "") { return 404; }
+
+    set $jitsi_quiz_control {{ .Vars.app.jitsi_quiz.control_upstream }};
+    proxy_pass http://$jitsi_quiz_control/control;
+    proxy_pass_request_headers off;
+    proxy_set_header X-Control-Source $remote_addr;
+    proxy_set_header Content-Type application/json;
+    proxy_connect_timeout 1s;
+    proxy_read_timeout 5s;
+  }
+
+  location ~ "^/internal-api/v1/plugin-services/activations/[0-9a-f-]{36}/(grants/verify|roster|lifecycle)$" {
+    set $jitsi_quiz_host {{ .Vars.app.jitsi_quiz.host_api_upstream }};
+    proxy_pass http://$jitsi_quiz_host;
+    proxy_set_header Host {{ .Vars.app.jitsi_quiz.host_api_muc_domain }};
+    proxy_connect_timeout 1s;
+    proxy_read_timeout 2s;
+  }
+
+  location / { return 404; }
+}
+{{ end }}

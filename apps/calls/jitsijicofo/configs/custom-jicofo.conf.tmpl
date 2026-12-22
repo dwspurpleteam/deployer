@@ -1,0 +1,10 @@
+{{ if .Vars.app.plugins.enabled -}}
+jicofo.conference.use-ssrc-rewriting = false
+jicofo.rest {
+  prometheus.enabled = false
+  conference-request.enabled = false
+  move-endpoints.enabled = false
+  debug.enabled = false
+  pin.enabled = false
+}
+{{- end }}

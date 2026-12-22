@@ -1,12 +1,29 @@
+build:
+  repository: https://github.com/dwspurpleteam/jitsi-meet.git
+  tag: b639de50a65ca690441ab049d749d19524f3523c
+
 app:
+  env: {}
+  plugins:
+    enabled: false
+    streamapi_secret: ""
+    webhook_url: http://jitsistreamapi:19080/webhooks/jitsi
+    focus_url: http://jitsijicofo:8888/streamapi/permissions
+    focus_jid: focus@auth.meet.jitsi
+    registry_url: http://jitsipluginregistry:8080
+    manager_url: http://jitsipluginmanager:8080
+    registry_id: local
+    extra_muc_configuration: ""
   jicofo_password: ENC[YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBNWmJOSU5Zc21PTWVqSUVQc09jcFl6NmUyRTFZeWtGUXZnM1JpbVB3NG1BCmxvMTdCK1dJcjhnV2MyWm14LzhsVlVCS1FHeTVBQjVhRjVEcEJuakZ2UkEKLS0tIC9xcE40eGlwRFdEYmtFRzB6amp6UHVjM1NleFIzZWtxWklVRHhZdjBMOTAKC2UL+Z4Kxf192eaG5vPiFvNCoTNRTKqGnLgUKrBrGRhCUKn/nKm5Pk0e9DPqa19nTGv9cBsDVFs1uwML7U7FcYpOX4vmaGbu6rpG]
   jvb_password: ENC[YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBRZ3NaNSsvMmdIckpCdzVoRjc1aDYvenNONHNtbTVpMFFBWjA4M1p0VnlvCkI0Q1hHRXQvdjRjYlUzZzlNNUU2V202Zy96RTFFVlJybHRGK0VBcjNlc2sKLS0tIE12VEZzNW55aU5VMmNhck9BMFRBaDVjMGl6anhFWHEvMmpETW5MVmdEODAKrVVb0PbncMpQAp6ElpRnWBkqhuHwCqCZkswz9OqES/fYNFRu9ei2LKC3EyuI8XRtXZpVEsLqKsNhW1J4crjZ3mTR7XT2o94yWRmc]
 
 compose:
   services:
     jitsiprosody:
-      image: ghcr.io/jitsi/prosody:stable-11509-2
       mem_limit: 128m
       cpus: 1.0
       env_file:
       - ./configs/service.env
+      networks:
+        default:
+          aliases: [muc.meet.jitsi]
