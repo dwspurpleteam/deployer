@@ -15,7 +15,7 @@ app:
       rules: ~* &* +@all
     meet:
       password: ENC[YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBCWWhmSk1kL1ZUcGk0YkhKb1RoMDJPVDZ3UWlTSFNEOFhQclVYSitXc0J3Cm9qR24waHlrN210M3Z5V0c2V1QyK0IyL2JsWlZyWmpjMm9OeWxNNWhTUGsKLS0tIFdzMVU1LzR0ZngvQXJHU1Rpb2I3K1RHSEd5STdibDh2YU55RVNoQmZnMkUKNK73cvak/e9dxWlcpX2ncTf64m7sDtBMa6piadF+9w7E5NT6pJ3+kYNdXe3QxpscDyYCDfa5xxrdRDlgcaf/ReVgbkpSBiCxbWRLOHzhLM8=]
-      rules: ~ov_meet* &* +@all -@admin -@dangerous +scan +info
+      rules: ~ov_meet* &* +@all -@admin -@dangerous +scan +info (+get +set ~plugin:grant:v2:*)
     # psrpc also stores locks as base64-encoded sha-256 keys (44 characters).
     openvidu:
       password: ENC[YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBKZ0RTV0d3V2hnM2tYUks2WlJ6eWwrUS95UzM2b2pzcXgzN3AvcDZHcFdvClJwSkpVOGJ0TnBPOFlYT3I3cHIxVEdCdjJwUTVzQTlKVFFWcVhpM1JqVTgKLS0tIDNFUTFFT3VkK1dUdEV6RStHTk9qdlA2WFIwRWpLYUZUZ0RoL0I5UEViYTAK9EE5/Aphfiuhh4SNSzg9pv82gH2MS2xynXwixa+cLAQ2xTGFeGogR++8TvwVoPcpRK3K+Z7wR8ApMWI/SM6FKl5fPhGbgovNpqIlwESv6no=]
