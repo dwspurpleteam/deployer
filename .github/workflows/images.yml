@@ -87,7 +87,5 @@ jobs:
           commit-message: 'deploy(${{ github.event.client_payload.service }}): ${{ steps.image.outputs.sha }}'
           body: ${{ steps.image.outputs.body }}
           add-paths: |
-            apps/calls/${{ github.event.client_payload.service }}/vars/base.yaml
-            apps/calls/${{ github.event.client_payload.service }}/Dockerfile.tmpl
-            apps/calls/jitsistreamapi/vars/base.yaml
-            apps/calls/jitsistreamapi/Dockerfile.tmpl
+            apps/calls/${{ github.event.client_payload.service }}
+            apps/calls/jitsistreamapi
