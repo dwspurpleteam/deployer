@@ -1,3 +1,8 @@
+app:
+  env: {}
+  plugins:
+    enabled: false
+
 compose:
   services:
     jitsiweb:
@@ -6,3 +11,5 @@ compose:
       cpus: 1.0
       env_file:
       - ./configs/service.env
+      volumes:
+      - ./configs/custom-config.js:/config/custom-config.js:ro

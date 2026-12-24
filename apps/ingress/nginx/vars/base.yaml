@@ -1,4 +1,13 @@
 app:
+  jitsi_streamapi:
+    enabled: false
+    upstream: jitsistreamapi:19090
+  jitsi_quiz:
+    enabled: false
+    upstream: jitsiquiz:8081
+    control_upstream: jitsiquiz:8082
+    host_api_upstream: jitsiprosody:5280
+    host_api_muc_domain: muc.meet.jitsi
   quiz_control: true
   worker_processes: auto
   worker_connections: 8192
@@ -37,7 +46,7 @@ compose:
         RENEWAL_INTERVAL: 12h
       networks:
         default:
-          aliases: [calls.vareonix.cc]
+          aliases: [calls.vareonix.cc, jitsi.calls.vareonix.cc]
 
       ports:
       - 80:80

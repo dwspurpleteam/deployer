@@ -23,6 +23,7 @@ jobs:
           REPOSITORY: ${{ github.event.client_payload.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]
           file="apps/calls/$SERVICE/vars/base.yaml"
           image="ghcr.io/dwspurpleteam/$SERVICE"
           if [ "$SERVICE" = jitsiweb ]; then
@@ -50,7 +51,14 @@ jobs:
               echo EOF
             } >> "$GITHUB_OUTPUT"
           fi
-          sed -i -E "s|(image: $image:)[0-9a-f]{40}|\\1$SHA|" "$file"
+          case "$SERVICE" in
+            jitsijicofo|jitsijvb)
+              sed -i -E "s|^(  tag: )[0-9a-f]{40}$|\\1$SHA|" "$file"
+              ;;
+            *)
+              sed -i -E "s|(image: $image:)[0-9a-f]{40}|\\1$SHA|" "$file"
+              ;;
+          esac
 
       - name: pull-request
         uses: peter-evans/create-pull-request@v7

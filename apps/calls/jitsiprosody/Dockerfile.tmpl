@@ -1,0 +1,11 @@
+FROM docker.io/library/alpine:3.24.1 AS source
+RUN apk add --no-cache git
+WORKDIR /src
+RUN git init --quiet \
+    && git fetch --quiet --depth=1 {{ quote .Vars.build.repository }} {{ quote .Vars.build.tag }} \
+    && git checkout --quiet --detach FETCH_HEAD
+
+FROM ghcr.io/jitsi/prosody:stable-11509-2
+USER root
+COPY --from=source /src/resources/prosody-plugins/mod_meeting_plugins.lua /src/resources/prosody-plugins/mod_streamapi_events.lua /prosody-plugins/
+USER s6
