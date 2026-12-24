@@ -1,7 +1,3 @@
-build:
-  repository: https://github.com/dwspurpleteam/streamapi.git
-  tag: 216bf73a4c8b88b348741cacdf9bfd57d380d5b1
-
 app:
   name: jitsistreamapi
   platform: jitsi
@@ -82,6 +78,7 @@ compose:
     enabled: false
   services:
     jitsistreamapi:
+      image: ghcr.io/dwspurpleteam/streamapi:9ac1f51319ec783b891afc363f920680fc810164
       command: --config /etc/streamapi.yaml
       environment:
         GOMEMLIMIT: 192MiB
