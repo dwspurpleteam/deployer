@@ -28,6 +28,8 @@ jobs:
           image="ghcr.io/dwspurpleteam/$SERVICE"
           if [ "$SERVICE" = jitsiweb ]; then
             image="ghcr.io/dwspurpleteam/jitsi-meet"
+          elif [ "$SERVICE" = jitsistreamapi ]; then
+            image="ghcr.io/dwspurpleteam/streamapi"
           fi
           echo "sha=${SHA:0:7}" >> "$GITHUB_OUTPUT"
           if [ -n "$REPOSITORY" ]; then
@@ -52,7 +54,7 @@ jobs:
             } >> "$GITHUB_OUTPUT"
           fi
           case "$SERVICE" in
-            jitsijicofo|jitsijvb)
+            jitsijicofo|jitsijvb|jitsiprosody|jitsistreamapi)
               sed -i '1,4d' "$file"
               awk -v service="$SERVICE" -v image="$image:$SHA" '
                 { print }
@@ -66,6 +68,17 @@ jobs:
               ;;
           esac
 
+          if [ "$SERVICE" = streamapi ]; then
+            sibling="apps/calls/jitsistreamapi/vars/base.yaml"
+            sed -i '1,4d' "$sibling"
+            awk -v image="ghcr.io/dwspurpleteam/streamapi:$SHA" '
+              { print }
+              $0 == "    jitsistreamapi:" { print "      image: " image }
+            ' "$sibling" > "$sibling.tmp"
+            mv "$sibling.tmp" "$sibling"
+            rm apps/calls/jitsistreamapi/Dockerfile.tmpl
+          fi
+
       - name: pull-request
         uses: peter-evans/create-pull-request@v7
         with:
@@ -76,3 +89,5 @@ jobs:
           add-paths: |
             apps/calls/${{ github.event.client_payload.service }}/vars/base.yaml
             apps/calls/${{ github.event.client_payload.service }}/Dockerfile.tmpl
+            apps/calls/jitsistreamapi/vars/base.yaml
+            apps/calls/jitsistreamapi/Dockerfile.tmpl
