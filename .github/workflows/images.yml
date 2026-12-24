@@ -53,7 +53,13 @@ jobs:
           fi
           case "$SERVICE" in
             jitsijicofo|jitsijvb)
-              sed -i -E "s|^(  tag: )[0-9a-f]{40}$|\\1$SHA|" "$file"
+              sed -i '1,4d' "$file"
+              awk -v service="$SERVICE" -v image="$image:$SHA" '
+                { print }
+                $0 == "    " service ":" { print "      image: " image }
+              ' "$file" > "$file.tmp"
+              mv "$file.tmp" "$file"
+              rm "apps/calls/$SERVICE/Dockerfile.tmpl"
               ;;
             *)
               sed -i -E "s|(image: $image:)[0-9a-f]{40}|\\1$SHA|" "$file"
@@ -67,4 +73,6 @@ jobs:
           title: 'deploy(${{ github.event.client_payload.service }}): ${{ steps.image.outputs.sha }}'
           commit-message: 'deploy(${{ github.event.client_payload.service }}): ${{ steps.image.outputs.sha }}'
           body: ${{ steps.image.outputs.body }}
-          add-paths: apps/calls/${{ github.event.client_payload.service }}/vars/base.yaml
+          add-paths: |
+            apps/calls/${{ github.event.client_payload.service }}/vars/base.yaml
+            apps/calls/${{ github.event.client_payload.service }}/Dockerfile.tmpl
