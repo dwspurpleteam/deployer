@@ -85,7 +85,7 @@ app:
 compose:
   services:
     streamapi:
-      image: ghcr.io/dwspurpleteam/streamapi:06fae98daa073fc72dc5202d8d37ba08036f7aaa
+      image: ghcr.io/dwspurpleteam/streamapi:9ac1f51319ec783b891afc363f920680fc810164
       command: --config /etc/streamapi.yaml
       environment:
         GOMEMLIMIT: 192MiB
