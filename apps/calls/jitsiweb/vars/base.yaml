@@ -1,7 +1,7 @@
 app:
   env: {}
   plugins:
-    enabled: false
+    enabled: true
 
 compose:
   services:
