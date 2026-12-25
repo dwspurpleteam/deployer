@@ -85,6 +85,9 @@ server {
     access_log /var/log/nginx/access.log quiz_safe;
     # Tell the outer ingress to stream events as they arrive.
     add_header X-Accel-Buffering no always;
+    # Let the Jitsi client host the plugin UI in its meeting iframe.
+    proxy_hide_header Content-Security-Policy;
+    add_header Content-Security-Policy "frame-ancestors 'self' https://jitsi.calls.vareonix.cc" always;
     add_header X-GitSail-Environment "{{ .Env }}" always;
     proxy_pass http://quiz_http/;
     proxy_set_header Host $http_host;
