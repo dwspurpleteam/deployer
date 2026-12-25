@@ -20,7 +20,7 @@ app:
 compose:
   services:
     quiz:
-      image: ghcr.io/dwspurpleteam/quiz:795a70f855c4bca7835d1aa3efb0dbd1056b8b78
+      image: ghcr.io/dwspurpleteam/quiz:dfc3a55dc8bd56c454460f459536adb6f0074362
       env_file: [./configs/service.env]
       mem_limit: 1g
       stop_grace_period: 30s
