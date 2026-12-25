@@ -3,13 +3,13 @@ app:
   platform: jitsi
   jitsi:
     host: jitsi.calls.vareonix.cc
-    secret: ''
+    secret: ENC[LS0tLS1CRUdJTiBBR0UgRU5DUllQVEVEIEZJTEUtLS0tLQpZV2RsTFdWdVkzSjVjSFJwYjI0dWIzSm5MM1l4Q2kwK0lGZ3lOVFV4T1NCNVV6TkVjekZUUmtwamNVOUxkVGhuClNsQXZXVzVtV0RsdVMwUm1OR0pHVkd0R1ZtODVUWGR3UTNsSkNrNDFXbGRQY3pkVGMxbFVUSEpwYWpGSlFtOHYKZUdwVllqZHZNM2hWTlRjMFRreHVhVGhSYXpWWlFra0tMUzB0SUZWNGRsQnlWbGRTWldwaFpHVjRSRUZETUVGbwpOSFV3Y25wbU1ra3lZa1poV0Zob1R5dFVMMnR3VlVVS3NiMWViU1cwbXhkY0E4ZDRIWDd5dUI1c1cvQzBMK05hCjJ4bXQxZzhjQnV4cVZ1bFdITVFuREExMzMwa3lmeHVYcGQxbFlvck1YK3R2NDU1RW1Ydno0VlUwekIwcWpGZU0KeFVxWAotLS0tLUVORCBBR0UgRU5DUllQVEVEIEZJTEUtLS0tLQo=]
     action_url: http://muc.meet.jitsi:5280/streamapi/actions
     connect_timeout: 30s
     max_tracks: 256
     max_packet_bytes: 4096
   plugin_manager:
-    address: jitsipluginmanager:9000
+    address: pluginmanager:9000
     timeout: 2s
   grpc:
     latency_buckets_seconds: [0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2]
@@ -75,7 +75,7 @@ app:
 
 compose:
   x-gitsail:
-    enabled: false
+    enabled: true
   services:
     jitsistreamapi:
       image: ghcr.io/dwspurpleteam/streamapi:9ac1f51319ec783b891afc363f920680fc810164

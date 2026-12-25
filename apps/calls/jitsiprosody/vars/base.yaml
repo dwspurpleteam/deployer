@@ -1,13 +1,13 @@
 app:
   env: {}
   plugins:
-    enabled: false
-    streamapi_secret: ""
+    enabled: true
+    streamapi_secret: ENC[LS0tLS1CRUdJTiBBR0UgRU5DUllQVEVEIEZJTEUtLS0tLQpZV2RsTFdWdVkzSjVjSFJwYjI0dWIzSm5MM1l4Q2kwK0lGZ3lOVFV4T1NCNVV6TkVjekZUUmtwamNVOUxkVGhuClNsQXZXVzVtV0RsdVMwUm1OR0pHVkd0R1ZtODVUWGR3UTNsSkNrNDFXbGRQY3pkVGMxbFVUSEpwYWpGSlFtOHYKZUdwVllqZHZNM2hWTlRjMFRreHVhVGhSYXpWWlFra0tMUzB0SUZWNGRsQnlWbGRTWldwaFpHVjRSRUZETUVGbwpOSFV3Y25wbU1ra3lZa1poV0Zob1R5dFVMMnR3VlVVS3NiMWViU1cwbXhkY0E4ZDRIWDd5dUI1c1cvQzBMK05hCjJ4bXQxZzhjQnV4cVZ1bFdITVFuREExMzMwa3lmeHVYcGQxbFlvck1YK3R2NDU1RW1Ydno0VlUwekIwcWpGZU0KeFVxWAotLS0tLUVORCBBR0UgRU5DUllQVEVEIEZJTEUtLS0tLQo=]
     webhook_url: http://jitsistreamapi:19080/webhooks/jitsi
     focus_url: http://jitsijicofo:8888/streamapi/permissions
     focus_jid: focus@auth.meet.jitsi
-    registry_url: http://jitsipluginregistry:8080
-    manager_url: http://jitsipluginmanager:8080
+    registry_url: http://pluginregistry:8080
+    manager_url: http://pluginmanager:8080
     registry_id: local
     extra_muc_configuration: ""
   jicofo_password: ENC[YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBNWmJOSU5Zc21PTWVqSUVQc09jcFl6NmUyRTFZeWtGUXZnM1JpbVB3NG1BCmxvMTdCK1dJcjhnV2MyWm14LzhsVlVCS1FHeTVBQjVhRjVEcEJuakZ2UkEKLS0tIC9xcE40eGlwRFdEYmtFRzB6amp6UHVjM1NleFIzZWtxWklVRHhZdjBMOTAKC2UL+Z4Kxf192eaG5vPiFvNCoTNRTKqGnLgUKrBrGRhCUKn/nKm5Pk0e9DPqa19nTGv9cBsDVFs1uwML7U7FcYpOX4vmaGbu6rpG]
