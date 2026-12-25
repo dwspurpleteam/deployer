@@ -6,7 +6,7 @@ app:
 compose:
   services:
     attendance:
-      image: ghcr.io/dwspurpleteam/attendance:795a70f855c4bca7835d1aa3efb0dbd1056b8b78
+      image: ghcr.io/dwspurpleteam/attendance:ccde00291205668d8147f50db96fb43a85f90196
       env_file:
       - ./configs/service.env
       volumes:
