@@ -6,7 +6,7 @@ app:
 compose:
   services:
     jitsiweb:
-      image: ghcr.io/dwspurpleteam/jitsi-meet:6e219a479728829c3c2c8ec88a072489392f287e
+      image: ghcr.io/dwspurpleteam/jitsi-meet:be7471d11504ea0baf603a321e5b7a300bda5604
       mem_limit: 128m
       cpus: 1.0
       env_file:
